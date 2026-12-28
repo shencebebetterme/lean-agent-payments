@@ -6,7 +6,7 @@ namespace Payments.AP2
 
 deriving instance FromJson, ToJson for Merchant, Policy, Usage, Payment
 
-private def exactObject (α : Type) [FromJson α] [ToJson α] (j : Json) : Except String α := do
+def exactObject (α : Type) [FromJson α] [ToJson α] (j : Json) : Except String α := do
   let a ← fromJson? (α := α) j
   unless toJson a == j do throw "unsupported field or noncanonical AP2 value"
   return a

@@ -4,8 +4,7 @@
 
 A pending settlement can still succeed. Can the server reconcile it safely
 and deliver exactly the resource the customer authorized? This offline
-checker binds a single business order to its approval, settlement and delivery
-records. It never contacts a facilitator, signs or sends a payment.
+checker handles single-order histories and a multi-order checkout log. It never contacts a facilitator, signs or sends a payment.
 
 ```sh
 lake build
@@ -21,6 +20,14 @@ Node 22+ and npm. With no file, `.lake/build/bin/payments` reads JSON lines.
 A normal verdict exits 0. Check `valid` and `state.phase` separately.
 A valid trace may still be awaiting confirmation. Invalid transitions
 report a zero-based event index and the preceding state. Parse errors exit 2.
+
+## Combined checkout
+
+Run `lake exe payments examples/checkout.json`. The [checkout model](docs/checkout.md)
+binds a trusted AP2 price to an exact x402 payment, reserves budget through
+uncertain outcomes, and tracks payment and business IDs across orders.
+A fresh permit requires explicit settlement amount evidence. The combined
+differential test uses both upstream SDKs in the same run.
 
 ## Trace contract
 

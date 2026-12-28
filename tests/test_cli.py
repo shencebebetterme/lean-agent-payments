@@ -94,3 +94,33 @@ assert missing["valid"] and not missing["requirement"]
 assert not short["valid"] and short["requirement"] and short["validated"] is None
 assert not malformed["valid"] and malformed["requirement"] and malformed["extracted"]
 run([dict(identifier,extension={"info":{"required":True},"schema":{}})],2)
+
+checkout = json.loads(Path("examples/checkout.json").read_text())
+item, = checkout["submissions"]
+conflict = deepcopy(item)
+conflict["operationRef"] = "new-body"
+different_id = deepcopy(item)
+different_id["extension"]["info"]["id"] += "B"
+second = deepcopy(different_id)
+second["order"]["requestId"] = second["accepted"]["requestId"] = "job-10"
+second["quote"]["mandate"]["requestId"] = "job-10"
+ledger, = run([dict(checkout,submissions=[item,item,conflict,different_id,second])])
+assert ledger["usage"] == {"spent":58,"uses":2}
+assert ledger["permits"] == 1 and ledger["reservations"] == 2
+assert [d["status"] for d in ledger["decisions"]] == [
+    "ready","cached","conflict","duplicate_request","reused_tx"]
+assert ledger["decisions"][1]["cachedStatus"] == "ready"
+assert all(d["permit"] is None for d in ledger["decisions"][1:])
+assert all(d["sdk"] is None for d in ledger["decisions"][1:4])
+timed = dict(item,second={"kind":"timeout"})
+unknown = dict(item,first={"kind":"timeout"})
+for row, status in [(timed,"pending"),(unknown,"awaiting")]:
+    log, = run([dict(checkout,submissions=[row,item])])
+    assert log["reservations"] == 1 and log["permits"] == 0
+    assert log["decisions"][1]["cachedStatus"] == status
+    assert log["decisions"][1]["sdk"] is None
+overlap = dict(checkout,policy=dict(checkout["policy"],budgetCents=29))
+assert run([overlap])[0]["decisions"][0]["status"] == "sdk_denied"
+run([dict(checkout,usage=None),dict(checkout,usage={"spent":101,"uses":0}),
+     dict(checkout,submissions=[dict(item,unknown=True)])],2)
+print("Checkout reservations, SDK rounding gate, replay and transaction reuse passed")

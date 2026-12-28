@@ -51,3 +51,15 @@ check_payment_constraints，检查金额区间、商户、支付工具、预算�
 `lake exe payments examples/x402-id.json` 分别检查 x402 支付 ID 的格式、扩展结构和
 服务端强制要求。使用 `node tests/id_diff.mjs` 可运行 1,102 个 SDK 差分用例。
 输入契约和三组输出见[支付标识符](docs/x402.md#payment-identifier)。
+
+## 联动结账
+
+`lake exe payments examples/checkout.json` 把 AP2 授权和 x402 结算接入同一份记录。
+示例由可信报价把 29 美分对应到 50 个代币最小单位，不推断汇率。两次结算调用
+只占用一次预算、产生一次交付许可。按顺序重放完整的 submissions，在同一历史内
+重复支付 ID 会命中缓存或产生冲突，业务请求和交易记录也不能重复获得许可。
+超时及证据不足的支付继续预留额度，等待外部核对。
+
+[复现说明、字段约定和证明](docs/checkout.md)包含 62 条联动历史、344 次提交。
+每份输入都从空缓存开始。实际部署还需要可信报价、身份绑定、持久化、原子更新、
+签名与交易终局性检查。模拟程序不接触真实资金。

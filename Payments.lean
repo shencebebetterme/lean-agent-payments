@@ -1,3 +1,4 @@
+import Payments.CheckoutSafety
 import Payments.Identifier
 import Payments.Requirements
 import Payments.AP2

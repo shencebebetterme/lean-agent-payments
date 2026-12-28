@@ -36,3 +36,11 @@ import Payments
 #print axioms Payments.Identifier.validated_iff
 #print axioms Payments.Identifier.required_iff
 #print axioms Payments.Identifier.optional_does_not_validate
+#print axioms Payments.Checkout.gate_iff
+#print axioms Payments.Checkout.replay
+#print axioms Payments.Checkout.classify_iff
+#print axioms Payments.Checkout.permit_sound
+#print axioms Payments.Checkout.reserve_safe
+#print axioms Payments.Checkout.trace_safe
+#print axioms Payments.Checkout.remembers
+#print axioms Payments.Checkout.no_second_permit
