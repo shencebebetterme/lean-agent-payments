@@ -1,0 +1,14 @@
+import Payments
+open Payments
+
+def o : Order := ⟨"job", "url", ⟨"exact", "net", "asset", "seller", 50, 30⟩⟩
+def m : Mandate := ⟨"job", "url", "net", "asset", "seller", 50⟩
+def pending := Event.report o ⟨false, "net", "tx", "settlement_pending"⟩
+def success := Event.report o ⟨true, "net", "tx", ""⟩
+
+example : run m o o true [pending, .timeout, .retry o "tx", success, .deliver o "tx"] =
+    some (.delivered "tx") := by decide
+example : run m o o true [pending, .deliver o "tx"] = none := by decide
+example : run m o o true [success, success] = none := by decide
+example : run { m with cap := 49 } o o true [success] = none := by decide
+example : run m o o true [pending, .retry o "tx", pending, .retry o "tx"] = none := by decide

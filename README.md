@@ -1,0 +1,83 @@
+# Lean Agent Payments
+
+[中文说明](README.zh-CN.md)
+
+A pending settlement can still succeed. Can the server reconcile it safely
+and deliver exactly the resource the customer authorized? This offline
+checker binds a single business order to its approval, settlement and delivery
+records. It never contacts a facilitator, signs or sends a payment.
+
+```sh
+lake build
+lake exe payments examples/delivered.json
+lake exe payments examples/premature.json
+scripts/check.sh
+npm ci --ignore-scripts
+node tests/sdk_diff.mjs
+```
+
+Use Elan (Lean 4.35.0) and Python 3.10+. The final two commands require
+Node 22+ and npm. With no file, `.lake/build/bin/payments` reads JSON lines.
+A normal verdict exits 0. Check `valid` and `state.phase` separately.
+A valid trace may still be awaiting confirmation. Invalid transitions
+report a zero-based event index and the preceding state. Parse errors exit 2.
+
+## Trace contract
+
+[delivered.json](examples/delivered.json) shows the normalized records.
+One trace has one immutable order. Bind its requestId and resource to the
+trusted mandate, compare the merchant address, network and asset, and check
+the amount against the remaining cap. Amounts and cap are canonical unsigned
+decimal strings in the same atomic unit. The accepted order must match the
+offer exactly and the external verification result must be true.
+
+| Current phase | Input | New phase |
+| --- | --- | --- |
+| awaiting | timeout | awaiting |
+| awaiting | report settlement_pending with nonempty transaction and matching network | pending |
+| pending | timeout or same pending report | pending, retry budget unchanged |
+| pending | retry same order and transaction once | pending, retry spent |
+| awaiting or pending | successful report with a transaction matching any pending hash | settled |
+| settled | deliver same order and transaction | delivered |
+
+All other transitions fail closed. A timeout without a known transaction
+permits waiting for a report only. Retry means reconciliation using the
+same payload and a durable pending store. Other errors, cancellation,
+refunds, alternate transactions and service execution before payment are
+outside this profile. A report carries the host's independently resolved
+order. If the response also has an amount, the adapter checks it against
+that order.
+
+## Proofs and implementation checks
+
+* [Model.lean](Payments/Model.lean) uses an application-specific projection
+  of [AP2 checkout](https://ap2-protocol.org/ap2/checkout_mandate/) and
+  [payment](https://ap2-protocol.org/ap2/payment_mandate/) constraints.
+  The host verifies credentials, computes remaining allowance, associates
+  merchants with addresses and resolves the resource. No AP2 token parsing
+  or signature validation is implemented.
+* [Payments.lean](Payments.lean) extracts settlement and delivery lists
+  from events. The induction in `trace_records` connects both lists to the
+  final phase. `settlement_authorized`, `at_most_once` and
+  `delivery_consistent` bound successful records and force any delivery
+  to match the settled order and transaction. `pinned_transaction`,
+  `timeout_preserves` and `retry_limit` cover reconciliation.
+* [x402 v2 §9](https://github.com/x402-foundation/x402/blob/ea17e7561b269fe590ab5f2e0aa3c72274655219/specs/x402-specification-v2.md)
+  defines the pending response. [SDK comparison](tests/sdk_diff.mjs) uses
+  [@x402/core 2.35.0](https://www.npmjs.com/package/@x402/core/v/2.35.0)
+  with a local stub facilitator. Mode `sdk` takes required and accepted
+  terms plus response and compares two independent decisions. The test
+  invokes findMatchingRequirements and the compiled settleWithPendingRetry
+  method on 192 combinations. Scope is empty extra, normalized terms,
+  returned responses and no dynamic fields. The SDK retry predicate alone
+  does not enforce a network match. The ledger additionally requires it.
+* [CLI tests](tests/test_cli.py) compare 782 histories with a separate
+  transition table and mutate bindings, amounts and verification flags.
+
+The guarantees are per accepted history, including unfinished prefixes.
+To apply them across processes the host must serialize and persist a single
+history per business key, authenticate records, ensure idempotent external
+effects and supply trustworthy settlement finality and fulfillment evidence.
+Independent replays, actual transfers, availability and eventual delivery
+are outside these proofs. The CLI is a projection checker, not a wire schema
+validator. Use fresh synthetic data, never payment secrets.

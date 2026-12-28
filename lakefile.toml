@@ -1,0 +1,13 @@
+name = "lean-agent-payments"
+version = "0.1.0"
+defaultTargets = ["Payments", "payments"]
+
+[leanOptions]
+warningAsError = true
+
+[[lean_lib]]
+name = "Payments"
+
+[[lean_exe]]
+name = "payments"
+root = "Main"

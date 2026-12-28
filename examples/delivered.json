@@ -1,0 +1,121 @@
+{
+  "mode": "trace",
+  "mandate": {
+    "requestId": "job-9",
+    "resource": "https://example.org/data/9",
+    "network": "eip155:8453",
+    "asset": "token-A",
+    "payTo": "merchant-1",
+    "cap": "75"
+  },
+  "order": {
+    "requestId": "job-9",
+    "resource": "https://example.org/data/9",
+    "terms": {
+      "scheme": "exact",
+      "network": "eip155:8453",
+      "asset": "token-A",
+      "payTo": "merchant-1",
+      "amount": "50",
+      "maxTimeoutSeconds": 60,
+      "extra": {}
+    }
+  },
+  "accepted": {
+    "requestId": "job-9",
+    "resource": "https://example.org/data/9",
+    "terms": {
+      "scheme": "exact",
+      "network": "eip155:8453",
+      "asset": "token-A",
+      "payTo": "merchant-1",
+      "amount": "50",
+      "maxTimeoutSeconds": 60,
+      "extra": {}
+    }
+  },
+  "verified": true,
+  "events": [
+    {
+      "op": "report",
+      "order": {
+        "requestId": "job-9",
+        "resource": "https://example.org/data/9",
+        "terms": {
+          "scheme": "exact",
+          "network": "eip155:8453",
+          "asset": "token-A",
+          "payTo": "merchant-1",
+          "amount": "50",
+          "maxTimeoutSeconds": 60,
+          "extra": {}
+        }
+      },
+      "response": {
+        "success": false,
+        "network": "eip155:8453",
+        "transaction": "tx-42",
+        "errorReason": "settlement_pending"
+      }
+    },
+    {
+      "op": "timeout"
+    },
+    {
+      "op": "retry",
+      "order": {
+        "requestId": "job-9",
+        "resource": "https://example.org/data/9",
+        "terms": {
+          "scheme": "exact",
+          "network": "eip155:8453",
+          "asset": "token-A",
+          "payTo": "merchant-1",
+          "amount": "50",
+          "maxTimeoutSeconds": 60,
+          "extra": {}
+        }
+      },
+      "transaction": "tx-42"
+    },
+    {
+      "op": "report",
+      "order": {
+        "requestId": "job-9",
+        "resource": "https://example.org/data/9",
+        "terms": {
+          "scheme": "exact",
+          "network": "eip155:8453",
+          "asset": "token-A",
+          "payTo": "merchant-1",
+          "amount": "50",
+          "maxTimeoutSeconds": 60,
+          "extra": {}
+        }
+      },
+      "response": {
+        "success": true,
+        "network": "eip155:8453",
+        "transaction": "tx-42",
+        "amount": "50"
+      }
+    },
+    {
+      "op": "deliver",
+      "order": {
+        "requestId": "job-9",
+        "resource": "https://example.org/data/9",
+        "terms": {
+          "scheme": "exact",
+          "network": "eip155:8453",
+          "asset": "token-A",
+          "payTo": "merchant-1",
+          "amount": "50",
+          "maxTimeoutSeconds": 60,
+          "extra": {}
+        }
+      },
+      "transaction": "tx-42"
+    }
+  ]
+}
