@@ -109,3 +109,11 @@ The earlier `sdk` mode remains available for isolated predicates.
 [Payment identifiers](docs/x402.md#payment-identifier) are checked independently
 from the server requirement. Try `lake exe payments examples/x402-id.json`
 or run `node tests/id_diff.mjs` after `npm ci --ignore-scripts`.
+
+## Proof checks
+
+`scripts/check.sh` runs [the dependency audit](tests/Audit.lean) and replays
+the library and CLI modules with `leanchecker`. The audit checks every
+imported project theorem, including private and generated lemmas. It
+rejects additional axiom declarations and dependencies outside `propext`,
+`Classical.choice` and `Quot.sound`.

@@ -63,3 +63,9 @@ check_payment_constraints，检查金额区间、商户、支付工具、预算�
 [复现说明、字段约定和证明](docs/checkout.md)包含 62 条联动历史、344 次提交。
 每份输入都从空缓存开始。实际部署还需要可信报价、身份绑定、持久化、原子更新、
 签名与交易终局性检查。模拟程序不接触真实资金。
+
+## 证明检查
+
+`scripts/check.sh` 使用 `leanchecker` 重放库和命令行模块。
+[依赖审计](tests/Audit.lean)遍历项目导入的全部定理，包括私有辅助证明和自动生成的引理。
+发现新增公理或依赖 `propext`、`Classical.choice`、`Quot.sound` 之外的公理时，检查失败。

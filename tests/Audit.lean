@@ -1,4 +1,7 @@
 import Payments
+import Main
+import Lean
+
 #print axioms Payments.receive_records
 #print axioms Payments.step_records
 #print axioms Payments.trace_records
@@ -44,3 +47,21 @@ import Payments
 #print axioms Payments.Checkout.trace_safe
 #print axioms Payments.Checkout.remembers
 #print axioms Payments.Checkout.no_second_permit
+
+-- Select declarations by their defining modules. This also checks private
+-- helpers and generated lemmas absent from the human-readable list above.
+open Lean in
+run_cmd do
+  let header := (← getEnv).header
+  let mut count : Nat := 0
+  for mod in header.moduleNames, data in header.moduleData do
+    if mod.getRoot == `Payments || mod == `Main then
+      for info in data.constants do
+        if info.isAxiom then throwError "unproved declaration {info.name}"
+        if info.isTheorem then
+          count := count + 1
+          for dep in ← collectAxioms info.name do
+            unless [``propext, ``Classical.choice, ``Quot.sound].contains dep do
+              throwError "unexpected axiom {dep} in {info.name}"
+  if count == 0 then throwError "no theorems imported"
+  logInfo m!"Checked dependencies of {count} theorems including generated declarations"
