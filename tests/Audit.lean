@@ -13,3 +13,11 @@ import Payments
 #print axioms Payments.pinned_transaction
 #print axioms Payments.step_budget
 #print axioms Payments.retry_limit
+#print axioms Payments.AP2.merchant_id
+#print axioms Payments.AP2.merchant_fallback
+#print axioms Payments.AP2.check_iff
+#print axioms Payments.AP2.trace_budget
+#print axioms Payments.AP2.nearestEven_bound
+#print axioms Payments.AP2.sdk_boundary
+#print axioms Payments.AP2.sdk_agrees
+#print axioms Payments.AP2.exact_only_iff

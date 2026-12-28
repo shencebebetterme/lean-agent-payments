@@ -65,3 +65,13 @@ run([change(["events", 3, "response", "amount"], "60"),
      change(["order", "terms", "amount"], "050"),
      change(["order", "terms", "extra"], {"a": 1})], 2)
 print(f"{len(rows)} histories, {len(bad)} binding violations, 3 malformed inputs passed")
+
+boundary = json.loads(Path("examples/ap2-boundary.json").read_text())
+with_context = dict(boundary, policy=dict(boundary["policy"], budgetCents=100))
+comparison, accepted, missing = run([boundary, with_context, dict(boundary, usage=None)])
+assert comparison == dict(sdk=False, exact=True, differs=True, sdkBudgetCents=28,
+                          exactAfter=dict(spent=29, uses=1), sdkAfter=None)
+assert accepted["sdkAfter"] == accepted["exactAfter"] == dict(spent=29, uses=1)
+assert missing["exactAfter"] is None and missing["sdkAfter"] is None
+run([dict(boundary, policy=dict(boundary["policy"], budgetCents=2**53)),
+     dict(boundary, policy=dict(boundary["policy"], unknown=1))], 2)

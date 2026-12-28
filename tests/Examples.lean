@@ -12,3 +12,7 @@ example : run m o o true [pending, .deliver o "tx"] = none := by decide
 example : run m o o true [success, success] = none := by decide
 example : run { m with cap := 49 } o o true [success] = none := by decide
 example : run m o o true [pending, .retry o "tx", pending, .retry o "tx"] = none := by decide
+
+example : AP2.sdkCents 100 = 100 ∧ AP2.sdkCents 29 = 28 := by decide
+example : AP2.merchantMatches ⟨"1","a","b"⟩ ⟨"2","a","b"⟩ = false := by decide
+example : AP2.merchantMatches ⟨"","a","b"⟩ ⟨"2","a","b"⟩ = true := by decide

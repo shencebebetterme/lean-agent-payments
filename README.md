@@ -81,3 +81,12 @@ effects and supply trustworthy settlement finality and fulfillment evidence.
 Independent replays, actual transfers, availability and eventual delivery
 are outside these proofs. The CLI is a projection checker, not a wire schema
 validator. Use fresh synthetic data, never payment secrets.
+
+## AP2 Python SDK comparison
+
+Run `lake exe payments examples/ap2-boundary.json` to see a 29-cent
+approval that changes when the pinned SDK converts the budget via
+floating point. [Reproduce with the upstream Python SDK](docs/ap2.md).
+The AP2 profile evaluates payee, amount, budget, instrument, recurrence count
+and supplied open checkout reference. It keeps USD cents separate from
+the token units used by the x402 ledger.

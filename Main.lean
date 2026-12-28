@@ -1,3 +1,4 @@
+import Payments.AP2Json
 import Payments
 import Lean.Data.Json
 
@@ -55,6 +56,7 @@ def phase (p : Phase) : Json :=
 
 def handle (j : Json) : Except String Json := do
   match ← j.getObjValAs? String "mode" with
+  | "ap2" => AP2.audit j
   | "sdk" =>
     let required ← terms (← j.getObjVal? "required")
     let accepted ← terms (← j.getObjVal? "accepted")
@@ -80,7 +82,7 @@ def handle (j : Json) : Except String Json := do
         p := q
         i := i+1
       throw "inconsistent trace"
-  | _ => throw "mode must be sdk or trace"
+  | _ => throw "unknown payments mode"
 
 
 def emit (input : String) : IO UInt32 := do
