@@ -54,8 +54,108 @@ def phase (p : Phase) : Json :=
     | .delivered t => ("delivered", t, false)
   Json.mkObj [("phase", toJson name), ("transaction", toJson tx), ("canRetry", toJson canRetry)]
 
+open Payments.X402
+
+def verification : String → Except String Verification
+  | "valid" => .ok .valid
+  | "denied" => .ok .denied
+  | "httpError" => .ok .httpError
+  | "timeout" => .ok .timeout
+  | "malformed" => .ok .malformed
+  | _ => .error "unknown verification outcome"
+
+def reply (j : Json) : Except String Reply := do
+  match ← j.getObjValAs? String "kind" with
+  | "result" =>
+    let r ← j.getObjVal? "response"
+    let amount ← match r.getObjVal? "amount" with
+      | .ok _ => some <$> units r "amount"
+      | .error _ => pure none
+    return .result (← response r) amount
+  | "httpError" => return .httpError (← response (← j.getObjVal? "response"))
+  | "timeout" => return .timeout
+  | "malformed" => return .malformed
+  | _ => throw "unknown settlement outcome"
+
+def receiptFields (tag : String) (r : Response) : List (String × Json) :=
+  [("outcome", toJson tag), ("network", toJson r.network),
+    ("transaction", toJson r.transaction), ("errorReason", toJson r.errorReason)]
+
+def observation (o a : Order) (s : Script) : Json :=
+  let visited := attempts o a s
+  let result := match visited.getLast? with
+    | some (.result r amount) => ("success", toJson r.success) ::
+        ("amount", toJson (amount.map toString)) :: receiptFields "result" r
+    | some (.httpError r) => receiptFields "SettleError" r
+    | some .timeout => [("outcome", toJson "FacilitatorTimeoutError")]
+    | some .malformed => [("outcome", toJson "FacilitatorResponseError")]
+    | none =>
+      let status := if verifyCalls o a == 0 then "unmatched" else
+        match s.verify with
+        | .denied => "denied"
+        | .httpError => "VerifyError"
+        | .timeout => "FacilitatorTimeoutError"
+        | .malformed => "FacilitatorResponseError"
+        | .valid => "unmatched"
+      [("outcome", toJson status)]
+  Json.mkObj (("verifyCalls", toJson (verifyCalls o a)) ::
+    ("settleCalls", toJson visited.length) :: result)
+
+def flow (j : Json) : Except String Json := do
+  let m ← mandate (← j.getObjVal? "mandate")
+  let o ← order (← j.getObjVal? "order")
+  let a ← order (← j.getObjVal? "accepted")
+  unless o.terms.maxTimeoutSeconds < 2^53 && a.terms.maxTimeoutSeconds < 2^53 do
+    throw "timeout exceeds JS safe integer range"
+  let v ← verification (← j.getObjValAs? String "verify")
+  let s : Script := ⟨v, ← reply (← j.getObjVal? "first"), ← reply (← j.getObjVal? "second")⟩
+  let state := audit m o a s
+  let ready := match state with | some (.settled _) => true | _ => false
+  return Json.mkObj [("sdk", observation o a s), ("state", toJson (state.map phase)),
+    ("canDeliver", toJson ready)]
+
+-- Object nodes preserve the difference between an empty object and an absent field.
+-- Arrays are deep-equal leaves for the SDK matcher. Validate their numbers too.
+def fields : Nat → List String → Json → Except String (List Field)
+  | 0, _, _ => .error "extra nesting exceeds 32 levels"
+  | fuel+1, path, j => do
+    match j with
+    | .obj obj =>
+      let mut result := [Field.mk path none]
+      for (key,v) in obj.toList do
+        result := result ++ (← fields fuel (path ++ [key]) v)
+      return result
+    | .arr xs =>
+      for v in xs do
+        let _ ← fields fuel [] v
+      return [⟨path, some j.compress⟩]
+    | .num n =>
+      unless n.exponent == 0 && n.mantissa.natAbs < 2^53 do
+        throw "extra requires JS-safe integers"
+      return [⟨path, some j.compress⟩]
+    | _ => return [⟨path, some j.compress⟩]
+
+def offer (j : Json) : Except String Offer := do
+  let e ← j.getObjVal? "extra"
+  let _ ← e.getObj?
+  let core ← terms (j.setObjVal! "extra" (Json.mkObj []))
+  unless core.maxTimeoutSeconds < 2^53 do throw "timeout exceeds JS safe integer range"
+  return ⟨core, ← fields 32 [] e⟩
+
+def selection (j : Json) : Except String Json := do
+  let keys ← j.getObjValAs? (List String) "dynamic"
+  let echo ← offer (← j.getObjVal? "accepted")
+  let choices ← (← j.getObjValAs? (List Json) "offers").mapM offer
+  return Json.mkObj [("index", toJson (X402.select keys echo choices))]
+
 def handle (j : Json) : Except String Json := do
   match ← j.getObjValAs? String "mode" with
+  | "x402" => flow j
+  | "x402-select" => selection j
+  | "x402-percent" =>
+    let base ← units j "base"
+    let bps ← units j "bps"
+    return Json.mkObj [("amount", toJson ((percentage base bps).map toString))]
   | "ap2" => AP2.audit j
   | "sdk" =>
     let required ← terms (← j.getObjVal? "required")

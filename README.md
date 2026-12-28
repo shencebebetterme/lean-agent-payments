@@ -56,7 +56,7 @@ that order.
   The host verifies credentials, computes remaining allowance, associates
   merchants with addresses and resolves the resource. No AP2 token parsing
   or signature validation is implemented.
-* [Payments.lean](Payments.lean) extracts settlement and delivery lists
+* [Ledger.lean](Payments/Ledger.lean) extracts settlement and delivery lists
   from events. The induction in `trace_records` connects both lists to the
   final phase. `settlement_authorized`, `at_most_once` and
   `delivery_consistent` bound successful records and force any delivery
@@ -90,3 +90,11 @@ floating point. [Reproduce with the upstream Python SDK](docs/ap2.md).
 The AP2 profile evaluates payee, amount, budget, instrument, recurrence count
 and supplied open checkout reference. It keeps USD cents separate from
 the token units used by the x402 ledger.
+
+## x402 SDK and delivery
+
+[Reproduce the public SDK audit](docs/x402.md). The `x402` mode retains
+both settlement attempts and reports SDK outcome and delivery eligibility
+separately. `x402-select` checks ordered offers with nested extra fields.
+`x402-percent` checks the integer amount sent for a percentage override.
+The earlier `sdk` mode remains available for isolated predicates.

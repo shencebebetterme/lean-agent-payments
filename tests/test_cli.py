@@ -75,3 +75,12 @@ assert accepted["sdkAfter"] == accepted["exactAfter"] == dict(spent=29, uses=1)
 assert missing["exactAfter"] is None and missing["sdkAfter"] is None
 run([dict(boundary, policy=dict(boundary["policy"], budgetCents=2**53)),
      dict(boundary, policy=dict(boundary["policy"], unknown=1))], 2)
+
+plan = json.loads(Path("examples/x402.json").read_text())
+swapped = deepcopy(plan)
+swapped["second"]["response"]["transaction"] = "other"
+changed = deepcopy(plan)
+changed["second"]["response"]["amount"] = "51"
+ready, mismatch, price = run([plan, swapped, changed])
+assert ready["canDeliver"] and ready["sdk"]["settleCalls"] == 2
+assert all(r["sdk"]["success"] and not r["canDeliver"] for r in [mismatch, price])

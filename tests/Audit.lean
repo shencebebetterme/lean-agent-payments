@@ -21,3 +21,14 @@ import Payments
 #print axioms Payments.AP2.sdk_boundary
 #print axioms Payments.AP2.sdk_agrees
 #print axioms Payments.AP2.exact_only_iff
+#print axioms Payments.X402.at_most_two
+#print axioms Payments.X402.two_iff
+#print axioms Payments.X402.no_settlement_iff
+#print axioms Payments.X402.safe_delivery
+#print axioms Payments.X402.mismatch_rejects
+#print axioms Payments.X402.changed_tx_rejects
+#print axioms Payments.X402.accepts_iff
+#print axioms Payments.X402.select_first
+#print axioms Payments.X402.percentage_iff
+#print axioms Payments.X402.within_cap
+#print axioms Payments.X402.wrong_amount_rejects

@@ -38,3 +38,12 @@ Python SDK 的判定。预算 0.29 美元在固定版本 SDK 中转换成了 28 
 check_payment_constraints，检查金额区间、商户、支付工具、预算、按需使用次数和
 外部传入的结账引用。详见[复现与证明范围](docs/ap2.md)。本模式只处理美元，
 不假设与 x402 代币的换算关系。
+
+## x402 公共接口
+
+`lake exe payments examples/x402.json` 输出 SDK 的观察结果和账本的交付判定。
+把第二次交易的 transaction 改成 tx-43，SDK 仍会返回成功，账本会拒绝交付。
+核对时需要保留两次回执。公共接口测试使用真实的 HTTPFacilitatorClient，
+只替换 fetch，覆盖结构化 HTTP 错误、超时、格式错误和重试。
+`x402-select` 检查嵌套报价及动态字段，`x402-percent` 检查按基点指定的结算金额。
+详见[复现说明与源码索引](docs/x402.md)。

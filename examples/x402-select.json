@@ -1,0 +1,54 @@
+{
+  "mode": "x402-select",
+  "dynamic": [
+    "nonce"
+  ],
+  "offers": [
+    {
+      "scheme": "exact",
+      "network": "eip155:8453",
+      "asset": "token-A",
+      "payTo": "merchant-1",
+      "amount": "50",
+      "maxTimeoutSeconds": 60,
+      "extra": {
+        "policy": {
+          "region": "US"
+        }
+      }
+    },
+    {
+      "scheme": "exact",
+      "network": "eip155:8453",
+      "asset": "token-A",
+      "payTo": "merchant-1",
+      "amount": "50",
+      "maxTimeoutSeconds": 60,
+      "extra": {
+        "nonce": "server",
+        "policy": {
+          "classes": [
+            "data"
+          ]
+        }
+      }
+    }
+  ],
+  "accepted": {
+    "scheme": "exact",
+    "network": "eip155:8453",
+    "asset": "token-A",
+    "payTo": "merchant-1",
+    "amount": "50",
+    "maxTimeoutSeconds": 60,
+    "extra": {
+      "nonce": "client",
+      "policy": {
+        "region": "EU",
+        "classes": [
+          "data"
+        ]
+      }
+    }
+  }
+}

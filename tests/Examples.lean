@@ -16,3 +16,7 @@ example : run m o o true [pending, .retry o "tx", pending, .retry o "tx"] = none
 example : AP2.sdkCents 100 = 100 ∧ AP2.sdkCents 29 = 28 := by decide
 example : AP2.merchantMatches ⟨"1","a","b"⟩ ⟨"2","a","b"⟩ = false := by decide
 example : AP2.merchantMatches ⟨"","a","b"⟩ ⟨"2","a","b"⟩ = true := by decide
+
+example : X402.percentage 1 10001 = some 1 ∧ X402.percentage 10000 10001 = none := by decide
+example : X402.Reply.retry (.httpError ⟨false,"net","tx","settlement_pending"⟩) = true := by decide
+example : X402.Reply.retry .timeout = false := by decide
