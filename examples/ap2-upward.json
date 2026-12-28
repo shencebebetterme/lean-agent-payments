@@ -1,0 +1,15 @@
+{
+  "mode": "ap2",
+  "policy": {
+    "currency": "USD", "minimum": 1, "maximum": 50,
+    "budgetCents": 7036874417766401, "maxUses": 2,
+    "allowedPayees": [{"id": "m-17", "name": "Data Lab", "website": "https://example.org"}],
+    "allowedInstruments": ["synthetic-1"], "reference": "checkout-1"
+  },
+  "usage": {"spent": 7036874417766401, "uses": 0},
+  "payment": {
+    "currency": "USD", "amount": 1, "instrument": "synthetic-1",
+    "payee": {"id": "m-17", "name": "Data Lab", "website": "https://example.org"},
+    "openCheckoutHash": "checkout-1"
+  }
+}

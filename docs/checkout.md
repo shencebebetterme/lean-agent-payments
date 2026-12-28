@@ -73,8 +73,8 @@ profile does not release reserved budgets or implement persistence.
   delivery. `no_second_permit` covers arbitrary interleaving with other orders.
 * [The independent host](../tests/checkout_diff.mjs) runs the pinned Python
   AP2 evaluator via a local subprocess and the public TypeScript SDK with
-  a fake fetch transport. It checks 62 histories with 344 submissions,
-  244 AP2 checks and 234 simulated settlement calls. The Node test also
+  a fake fetch transport. It checks 63 histories with 345 submissions,
+  245 AP2 checks and 234 simulated settlement calls. The Node test also
   checks the payment identifier is present in the serialized requests.
   The cross-protocol policy is implemented by this host. The two upstream
   libraries implement only their respective protocol operations.

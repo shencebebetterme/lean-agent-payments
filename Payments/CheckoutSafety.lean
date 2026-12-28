@@ -1,4 +1,5 @@
 import Payments.Checkout
+import Payments.Budget
 
 namespace Payments.Checkout
 open X402
@@ -23,6 +24,15 @@ theorem permit_sound {p : AP2.Policy} {s : Store} {a : Submission} {tx : Tx}
   obtain ⟨ha,hn,hm,hf⟩ := (classify_iff ..).mp h
   obtain ⟨_,_,_,es,he,hj,_,hd⟩ := safe_delivery ha
   exact ⟨⟨_,hi,((Identifier.validated_iff ..).mp hi).2,hk⟩,hb,hl,hp,hs,hv,hf,hn,hm,es,he,hj,hd⟩
+
+/-- Every reservation, including uncertain settlement, uses at most the
+    smaller of the exact and SDK-converted caps. -/
+theorem gate_budget {p : AP2.Policy} {s : Store} {a : Submission} {id : String}
+    (h : gate p s a = .admit id) :
+    s.usage.spent + a.purchase.payment.amount ≤ min p.budgetCents (AP2.sdkCents p.budgetCents) := by
+  obtain ⟨_,_,_,_,ha,hb,_⟩ := (gate_iff ..).mp h
+  have hh := (AP2.conservative_iff ..).mp ⟨(AP2.check_iff ..).mpr ha,hb⟩
+  exact hh.2.2.2.2.2.2.2.2
 
 /-- The usage snapshot includes earlier host reservations at the start of this log. -/
 def Invariant (p : AP2.Policy) (prior : AP2.Usage) (s : Store) : Prop :=

@@ -20,6 +20,9 @@ export function cases() {
     buy(1,e=>e.accepted.terms.amount="7"),buy(1,e=>e.extension=buy(2).extension),
     buy(2),buy(3),buy(4),buy(1)]));
   rows.push(plan([buy(1)],{budgetCents:29}));
+  const high = 100*2**46+1;
+  rows.push(plan([buy(1,e=>e.payment.amount=e.quote.cents=1)],
+    {budgetCents:high},{spent:high,uses:0}));
   rows.push(plan([buy(1),buy(2),buy(3)],{maxUses:2}));
   rows.push(plan([buy(1),buy(2)],{budgetCents:100},{spent:70,uses:1}));
   rows.push(plan([buy(1,e=>e.extension=null),buy(1,e=>e.extension.info.id="bad"),

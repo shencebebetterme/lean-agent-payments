@@ -48,6 +48,15 @@ import Lean
 #print axioms Payments.Checkout.remembers
 #print axioms Payments.Checkout.no_second_permit
 
+#print axioms Payments.AP2.precision
+#print axioms Payments.AP2.grid_bounds
+#print axioms Payments.AP2.budget_window
+#print axioms Payments.AP2.sdk_upward
+#print axioms Payments.AP2.exact_only_boundary
+#print axioms Payments.AP2.sdk_only_boundary
+#print axioms Payments.AP2.conservative_iff
+#print axioms Payments.Checkout.gate_budget
+
 -- Select declarations by their defining modules. This also checks private
 -- helpers and generated lemmas absent from the human-readable list above.
 open Lean in

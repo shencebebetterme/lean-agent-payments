@@ -58,6 +58,7 @@ def evaluate(sdk, row):
 
 def cases():
     yield EXAMPLE
+    yield json.loads(Path("examples/ap2-upward.json").read_text())
     base = deepcopy(EXAMPLE)
     base["policy"]["budgetCents"] = 100
     yield base
@@ -88,6 +89,15 @@ def cases():
                                   "minimum": 0, "maximum": 2**53-1},
                "payment": {**base["payment"], "amount": cents}}
 
+    # Check each transition of the binary64 exponent in dollars and cents,
+    # including the first exponent that permits a +1 error.
+    anchors = {100*2**i for i in range(47)} | {2**i for i in range(54)}
+    for cents in sorted({n+j for n in anchors for j in range(-32,33) if 0 < n+j < 2**53}):
+        for spent in [cents-1,cents]:
+            yield {**base, "policy": {**base["policy"], "budgetCents": cents},
+                   "usage": dict(uses=0, spent=spent),
+                   "payment": {**base["payment"], "amount": 1}}
+
 
 def compare(sdk):
     rows = list(cases())
@@ -95,22 +105,31 @@ def compare(sdk):
                                      input="".join(json.dumps(row) + "\n" for row in rows))
     divergences = 0
     lower = set()
+    higher = set()
     for index, (raw, row) in enumerate(zip(result.splitlines(), rows, strict=True)):
         actual = evaluate(sdk, row)
         model = json.loads(raw)
         assert (model["sdk"], model["sdkBudgetCents"]) == actual, (row, model, actual)
         if index == 0:
             assert model["exact"] and not actual[0] and actual[1] == 28
+        cents = row["policy"]["budgetCents"]
+        assert abs(actual[1]-cents) <= 1
+        if cents < 100*2**46:
+            assert actual[1] <= cents
+        if model["sdk"] and not model["exact"]:
+            higher.add(cents)
+            assert cents >= 100*2**46
+            assert row["usage"]["spent"] + row["payment"]["amount"] == cents+1 == actual[1]
         if model["differs"]:
             divergences += 1
-            cents = row["policy"]["budgetCents"]
             if cents <= 10_000:
                 assert model["sdkBudgetCents"] + 1 == cents
                 lower.add(cents)
             assert model["sdkBudgetCents"] != row["policy"]["budgetCents"]
     assert len(lower) == 573
+    assert min(higher) == 100*2**46+1
     print(f"AP2 {REV[:10]} matched {len(rows)} decisions and budget conversions; "
-          f"{divergences} decision differences from integer cents")
+          f"{divergences} decision differences from integer cents, {len(higher)} distinct higher caps")
 
 
 if __name__ == "__main__":

@@ -76,6 +76,11 @@ assert missing["exactAfter"] is None and missing["sdkAfter"] is None
 run([dict(boundary, policy=dict(boundary["policy"], budgetCents=2**53)),
      dict(boundary, policy=dict(boundary["policy"], unknown=1))], 2)
 
+upward = json.loads(Path("examples/ap2-upward.json").read_text())
+up, = run([upward])
+assert up == dict(sdk=True, exact=False, differs=True, sdkBudgetCents=7036874417766402,
+                  exactAfter=None, sdkAfter=dict(spent=7036874417766402,uses=1))
+
 plan = json.loads(Path("examples/x402.json").read_text())
 swapped = deepcopy(plan)
 swapped["second"]["response"]["transaction"] = "other"
@@ -121,6 +126,13 @@ for row, status in [(timed,"pending"),(unknown,"awaiting")]:
     assert log["decisions"][1]["sdk"] is None
 overlap = dict(checkout,policy=dict(checkout["policy"],budgetCents=29))
 assert run([overlap])[0]["decisions"][0]["status"] == "sdk_denied"
+up_item = deepcopy(item)
+up_item["payment"]["amount"] = up_item["quote"]["cents"] = 1
+full = dict(checkout,usage=upward["usage"],policy=upward["policy"],submissions=[up_item])
+halt, = run([full])
+assert halt["decisions"][0]["status"] == "exact_denied"
+assert halt["decisions"][0]["sdk"] is None and halt["usage"] == upward["usage"]
+assert halt["permits"] == halt["reservations"] == 0
 run([dict(checkout,usage=None),dict(checkout,usage={"spent":101,"uses":0}),
      dict(checkout,submissions=[dict(item,unknown=True)])],2)
 print("Checkout reservations, SDK rounding gate, replay and transaction reuse passed")

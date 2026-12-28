@@ -94,6 +94,9 @@ validator. Use fresh synthetic data, never payment secrets.
 Run `lake exe payments examples/ap2-boundary.json` to see a 29-cent
 approval that changes when the pinned SDK converts the budget via
 floating point. [Reproduce with the upstream Python SDK](docs/ap2.md).
+[Budget.lean](Payments/Budget.lean) bounds the simulated discrepancy by
+one cent for the full input range. `examples/ap2-upward.json` demonstrates
+the opposite rounding direction at a large synthetic limit.
 The AP2 profile evaluates payee, amount, budget, instrument, recurrence count
 and supplied open checkout reference. It keeps USD cents separate from
 the token units used by the x402 ledger.

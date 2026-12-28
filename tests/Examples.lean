@@ -25,3 +25,7 @@ example : Identifier.check "pay_123456789012" = true := by decide
 example : Identifier.check "pay_12345678901" = false := by decide
 example : Identifier.check "pay_12345678901!" = false := by decide
 example : (Identifier.Echo.info true none).requirement true = false := by decide
+
+example : AP2.sdkCents 7036874417766401 = 7036874417766402 := AP2.sdk_upward
+example (n : Nat) (h : n < 100*2^46) : AP2.sdkCents n ≤ n :=
+  (AP2.budget_window _ (by omega : n < 2^53)).2.2 h
