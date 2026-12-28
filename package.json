@@ -1,5 +1,6 @@
 {
   "devDependencies": {
-    "@x402/core": "2.35.0"
+    "@x402/core": "2.35.0",
+    "@x402/extensions": "2.35.0"
   }
 }

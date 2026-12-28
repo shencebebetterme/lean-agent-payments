@@ -84,3 +84,13 @@ changed["second"]["response"]["amount"] = "51"
 ready, mismatch, price = run([plan, swapped, changed])
 assert ready["canDeliver"] and ready["sdk"]["settleCalls"] == 2
 assert all(r["sdk"]["success"] and not r["canDeliver"] for r in [mismatch, price])
+
+identifier = json.loads(Path("examples/x402-id.json").read_text())
+valid, missing, short, malformed = run([identifier, dict(identifier,extension=None),
+    dict(identifier, extension={"info":{"required":False,"id":"short"}},serverRequired=False),
+    dict(identifier, extension={"info":{"id":identifier["extension"]["info"]["id"]}})])
+assert valid["validated"] == valid["extracted"] == "pay_0123456789ABCDEF" and valid["valid"]
+assert missing["valid"] and not missing["requirement"]
+assert not short["valid"] and short["requirement"] and short["validated"] is None
+assert not malformed["valid"] and malformed["requirement"] and malformed["extracted"]
+run([dict(identifier,extension={"info":{"required":True},"schema":{}})],2)

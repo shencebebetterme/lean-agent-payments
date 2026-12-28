@@ -47,3 +47,7 @@ check_payment_constraints，检查金额区间、商户、支付工具、预算�
 只替换 fetch，覆盖结构化 HTTP 错误、超时、格式错误和重试。
 `x402-select` 检查嵌套报价及动态字段，`x402-percent` 检查按基点指定的结算金额。
 详见[复现说明与源码索引](docs/x402.md)。
+
+`lake exe payments examples/x402-id.json` 分别检查 x402 支付 ID 的格式、扩展结构和
+服务端强制要求。使用 `node tests/id_diff.mjs` 可运行 1,102 个 SDK 差分用例。
+输入契约和三组输出见[支付标识符](docs/x402.md#payment-identifier)。

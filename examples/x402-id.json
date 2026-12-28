@@ -1,0 +1,5 @@
+{
+  "mode":"x402-id",
+  "serverRequired":true,
+  "extension":{"info":{"required":true,"id":"pay_0123456789ABCDEF"}}
+}

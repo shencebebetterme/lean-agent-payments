@@ -20,3 +20,8 @@ example : AP2.merchantMatches ⟨"","a","b"⟩ ⟨"2","a","b"⟩ = true := by de
 example : X402.percentage 1 10001 = some 1 ∧ X402.percentage 10000 10001 = none := by decide
 example : X402.Reply.retry (.httpError ⟨false,"net","tx","settlement_pending"⟩) = true := by decide
 example : X402.Reply.retry .timeout = false := by decide
+
+example : Identifier.check "pay_123456789012" = true := by decide
+example : Identifier.check "pay_12345678901" = false := by decide
+example : Identifier.check "pay_12345678901!" = false := by decide
+example : (Identifier.Echo.info true none).requirement true = false := by decide

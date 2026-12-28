@@ -98,3 +98,7 @@ both settlement attempts and reports SDK outcome and delivery eligibility
 separately. `x402-select` checks ordered offers with nested extra fields.
 `x402-percent` checks the integer amount sent for a percentage override.
 The earlier `sdk` mode remains available for isolated predicates.
+
+[Payment identifiers](docs/x402.md#payment-identifier) are checked independently
+from the server requirement. Try `lake exe payments examples/x402-id.json`
+or run `node tests/id_diff.mjs` after `npm ci --ignore-scripts`.

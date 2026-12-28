@@ -32,3 +32,7 @@ import Payments
 #print axioms Payments.X402.percentage_iff
 #print axioms Payments.X402.within_cap
 #print axioms Payments.X402.wrong_amount_rejects
+#print axioms Payments.Identifier.check_iff
+#print axioms Payments.Identifier.validated_iff
+#print axioms Payments.Identifier.required_iff
+#print axioms Payments.Identifier.optional_does_not_validate

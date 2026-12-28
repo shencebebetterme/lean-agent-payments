@@ -1,3 +1,4 @@
+import Payments.IdentifierJson
 import Payments.AP2Json
 import Payments
 import Lean.Data.Json
@@ -151,6 +152,7 @@ def selection (j : Json) : Except String Json := do
 def handle (j : Json) : Except String Json := do
   match ← j.getObjValAs? String "mode" with
   | "x402" => flow j
+  | "x402-id" => Identifier.inspect j
   | "x402-select" => selection j
   | "x402-percent" =>
     let base ← units j "base"
