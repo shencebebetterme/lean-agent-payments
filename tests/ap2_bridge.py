@@ -7,5 +7,5 @@ from ap2_diff import evaluate, load_sdk
 with TemporaryDirectory() as work:
     sdk = load_sdk(work)
     for line in sys.stdin:
-        accepted, _ = evaluate(sdk, json.loads(line))
-        print(json.dumps(accepted), flush=True)
+        accepted, budget = evaluate(sdk, json.loads(line))
+        print(json.dumps(dict(sdk=accepted, sdkBudgetCents=budget)), flush=True)

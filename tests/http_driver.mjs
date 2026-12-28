@@ -6,6 +6,7 @@ import {SettleError} from "@x402/core/types";
 
 const fixture = JSON.parse(readFileSync("examples/x402.json"));
 const network = fixture.order.terms.network;
+let supported;
 const endpoint = "https://offline.invalid";
 let active, verifications, requests;
 const originalFetch = globalThis.fetch;
@@ -15,7 +16,7 @@ async function simulate(url, options) {
   assert.ok(options.signal instanceof AbortSignal);
   if (path === "/supported") {
     assert.equal(options.method,"GET");
-    return Response.json({kinds:[{network, scheme:"exact",x402Version:2}]});
+    return Response.json({kinds:supported.map(network=>({network, scheme:"exact",x402Version:2}))});
   }
   assert.equal(options.method,"POST");
   const body = JSON.parse(options.body);
@@ -79,12 +80,13 @@ async function observe(server,row) {
   }
 }
 
-export async function withServer(run) {
+export async function withServer(run, networks=[network]) {
+  supported = [...new Set(networks.length ? networks : [network])];
   globalThis.fetch = simulate;
   try {
     const client = new HTTPFacilitatorClient({url:endpoint,timeoutMs:30});
     const server = new x402ResourceServer(client);
-    server.register(network,{scheme:"exact", defaultAssetTransferMethod:"default",
+    for (const name of supported) server.register(name,{scheme:"exact", defaultAssetTransferMethod:"default",
       paymentFlows:{default:{default:"authorization",supported:["authorization"]}}});
     await server.initialize();
     return await run(async row => {

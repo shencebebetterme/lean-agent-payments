@@ -71,6 +71,20 @@ Lean 的 SDK 预测和实际 SDK 全部一致，其中 1,077 组与整数策略�
 每份输入都从空缓存开始。实际部署还需要可信报价、身份绑定、持久化、原子更新、
 签名与交易终局性检查。模拟程序不接触真实资金。
 
+## 用真实 SDK 对照自定义输入
+
+```sh
+node scripts/compare.mjs examples/x402.json
+PYTHON=.venv/bin/python node scripts/compare.mjs examples/ap2-boundary.json
+PYTHON=.venv/bin/python node scripts/compare.mjs examples/checkout.json
+```
+
+[安装、七种模式和返回字段](docs/replay.md)。复制并修改任一 SDK 示例即可复现。
+`lean` 是完整判定，`observed` 是 SDK 或独立联动程序的实际输出。
+`match` 仅表示两者在对应字段一致，交付仍需查看 `canDeliver` 或新的 `permit`。
+返回码 0 表示一致，1 表示差异，2 表示输入或运行失败。HTTP 使用合成响应，
+无须钱包和凭证。请只使用测试数据。
+
 ## 证明检查
 
 `scripts/check.sh` 使用 `leanchecker` 重放库和命令行模块。

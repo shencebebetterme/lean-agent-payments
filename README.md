@@ -89,6 +89,13 @@ Independent replays, actual transfers, availability and eventual delivery
 are outside these proofs. The CLI is a projection checker, not a wire schema
 validator. Use fresh synthetic data, never payment secrets.
 
+## Replay one input with the SDKs
+
+Run `node scripts/compare.mjs examples/x402.json` after building and installing
+the Node dependencies. The [comparison guide](docs/replay.md) covers all
+seven SDK projections and the Python setup for AP2 and checkout. A matching
+SDK output and permission to deliver are independent results.
+
 ## AP2 Python SDK comparison
 
 Run `lake exe payments examples/ap2-boundary.json` to see a 29-cent

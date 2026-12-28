@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import {execFileSync} from "node:child_process";
 import {readFileSync} from "node:fs";
+import {identifier} from "./x402_driver.mjs";
 import * as ids from "@x402/extensions/payment-identifier";
 
 const key = ids.PAYMENT_IDENTIFIER;
@@ -19,17 +20,14 @@ const results = execFileSync(".lake/build/bin/payments", [], {
 }).trim().split("\n").map(r => JSON.parse(r));
 assert.equal(inputs.length,results.length);
 for (const [i,{extension,serverRequired}] of inputs.entries()) {
-  const payload = extension === null ? {} : {extensions:{[key]:extension}};
-  const {id,validation} = ids.extractAndValidatePaymentIdentifier(payload);
-  const {valid} = ids.validatePaymentIdentifierRequirement(payload,serverRequired);
-  assert.deepEqual(results[i],{valid:validation.valid,validated:id,requirement:valid,
-    extracted:ids.extractPaymentIdentifier(payload)}, JSON.stringify(inputs[i]));
+  const got = identifier({extension,serverRequired});
+  assert.deepEqual(results[i],got,JSON.stringify(inputs[i]));
   if (typeof extension?.info?.required === "boolean" && typeof extension.info.id === "string") {
     const declared = {[key]:ids.declarePaymentIdentifierExtension(extension.info.required)};
-    if (validation.valid) {
+    if (got.valid) {
       const echoed = ids.appendPaymentIdentifierToExtensions(declared,extension.info.id);
       assert.deepEqual(echoed[key].info,extension.info);
-      assert.equal(ids.extractPaymentIdentifier({extensions:echoed}),id);
+      assert.equal(ids.extractPaymentIdentifier({extensions:echoed}),got.validated);
     } else {
       assert.throws(() => ids.appendPaymentIdentifierToExtensions(declared,extension.info.id));
     }
