@@ -13,7 +13,7 @@ inductive Verification where
 
 inductive Reply where
   | result (r : Response) (amount : Option Nat)
-  | httpError (r : Response)
+  | httpError (r : Response) (amount : Option Nat := none)
   | timeout | malformed
   deriving DecidableEq, Repr
 
@@ -21,7 +21,7 @@ inductive Reply where
     The exception carries reason, network and transaction, but no success flag. -/
 def Reply.retry : Reply → Bool
   | .result r _ => retryable r
-  | .httpError r => r.errorReason == "settlement_pending" && r.transaction != ""
+  | .httpError r _ => r.errorReason == "settlement_pending" && r.transaction != ""
   | .timeout | .malformed => false
 
 structure Script where
@@ -57,12 +57,13 @@ theorem no_settlement_iff (o a : Order) (s : Script) :
 def Reply.evidence (o : Order) : Reply → Option Event
   | .result r amount =>
     if amount.all (· == o.terms.amount) then some (.report o r) else none
-  | .httpError r => some (.report o {r with success := false})
+  | .httpError r amount =>
+    if !r.success && amount.all (· == o.terms.amount) then some (.report o r) else none
   | .timeout => some .timeout
   | .malformed => none
 
 def Reply.tx : Reply → String
-  | .result r _ | .httpError r => r.transaction
+  | .result r _ | .httpError r _ => r.transaction
   | .timeout | .malformed => ""
 
 def receipts (o : Order) (xs : List Reply) : Option (List Event) := do

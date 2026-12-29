@@ -66,13 +66,14 @@ def verification : String → Except String Verification
 
 def reply (j : Json) : Except String Reply := do
   match ← j.getObjValAs? String "kind" with
-  | "result" =>
+  | "result" | "httpError" =>
     let r ← j.getObjVal? "response"
     let amount ← match r.getObjVal? "amount" with
       | .ok _ => some <$> units r "amount"
       | .error _ => pure none
-    return .result (← response r) amount
-  | "httpError" => return .httpError (← response (← j.getObjVal? "response"))
+    let resp ← response r
+    return if (← j.getObjValAs? String "kind") == "result" then .result resp amount
+      else .httpError resp amount
   | "timeout" => return .timeout
   | "malformed" => return .malformed
   | _ => throw "unknown settlement outcome"
@@ -86,7 +87,7 @@ def observation (o a : Order) (s : Script) : Json :=
   let result := match visited.getLast? with
     | some (.result r amount) => ("success", toJson r.success) ::
         ("amount", toJson (amount.map toString)) :: receiptFields "result" r
-    | some (.httpError r) => receiptFields "SettleError" r
+    | some (.httpError r _) => receiptFields "SettleError" r
     | some .timeout => [("outcome", toJson "FacilitatorTimeoutError")]
     | some .malformed => [("outcome", toJson "FacilitatorResponseError")]
     | none =>

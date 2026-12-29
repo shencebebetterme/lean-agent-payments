@@ -1,0 +1,332 @@
+{
+  "input": {
+    "mode": "checkout",
+    "policy": {
+      "currency": "USD",
+      "minimum": 1,
+      "maximum": 50,
+      "budgetCents": 100,
+      "maxUses": 4,
+      "allowedPayees": [
+        {
+          "id": "m-17",
+          "name": "Data Lab",
+          "website": "https://example.org"
+        }
+      ],
+      "allowedInstruments": [
+        "synthetic-1"
+      ],
+      "reference": "checkout-1"
+    },
+    "usage": {
+      "spent": 0,
+      "uses": 0
+    },
+    "submissions": [
+      {
+        "extension": {
+          "info": {
+            "required": true,
+            "id": "pay_0123456789ABCDEF"
+          }
+        },
+        "quote": {
+          "mandate": {
+            "requestId": "job-9",
+            "resource": "https://example.org/data/9",
+            "network": "eip155:8453",
+            "asset": "token-A",
+            "payTo": "merchant-1",
+            "cap": "75"
+          },
+          "merchantId": "m-17",
+          "checkoutHash": "checkout-1",
+          "instrument": "synthetic-1",
+          "cents": 29,
+          "atomic": "50",
+          "method": "POST",
+          "operationRef": "normalized-job-9"
+        },
+        "payment": {
+          "currency": "USD",
+          "amount": 29,
+          "instrument": "synthetic-1",
+          "payee": {
+            "id": "m-17",
+            "name": "Data Lab",
+            "website": "https://example.org"
+          },
+          "openCheckoutHash": "checkout-1"
+        },
+        "method": "POST",
+        "operationRef": "normalized-job-9",
+        "order": {
+          "requestId": "job-9",
+          "resource": "https://example.org/data/9",
+          "terms": {
+            "scheme": "exact",
+            "network": "eip155:8453",
+            "asset": "token-A",
+            "payTo": "merchant-1",
+            "amount": "50",
+            "maxTimeoutSeconds": 60,
+            "extra": {}
+          }
+        },
+        "accepted": {
+          "requestId": "job-9",
+          "resource": "https://example.org/data/9",
+          "terms": {
+            "scheme": "exact",
+            "network": "eip155:8453",
+            "asset": "token-A",
+            "payTo": "merchant-1",
+            "amount": "50",
+            "maxTimeoutSeconds": 60,
+            "extra": {}
+          }
+        },
+        "verify": "valid",
+        "first": {
+          "kind": "httpError",
+          "response": {
+            "success": false,
+            "network": "eip155:8453",
+            "transaction": "tx-42",
+            "errorReason": "settlement_pending"
+          }
+        },
+        "second": {
+          "kind": "result",
+          "response": {
+            "success": true,
+            "network": "eip155:8453",
+            "transaction": "tx-42",
+            "amount": "50"
+          }
+        }
+      }
+    ]
+  },
+  "observed": {
+    "decisions": [
+      {
+        "status": "ready",
+        "cachedStatus": null,
+        "sdk": {
+          "outcome": "result",
+          "success": true,
+          "amount": "50",
+          "network": "eip155:8453",
+          "transaction": "tx-42",
+          "errorReason": "",
+          "verifyCalls": 1,
+          "settleCalls": 2
+        },
+        "usage": {
+          "spent": 29,
+          "uses": 1
+        },
+        "permit": {
+          "requestId": "job-9",
+          "network": "eip155:8453",
+          "transaction": "tx-43"
+        }
+      }
+    ],
+    "usage": {
+      "spent": 29,
+      "uses": 1
+    },
+    "reservations": 1,
+    "permits": 1
+  },
+  "calls": [
+    {
+      "ap2": {
+        "policy": {
+          "currency": "USD",
+          "minimum": 1,
+          "maximum": 50,
+          "budgetCents": 100,
+          "maxUses": 4,
+          "allowedPayees": [
+            {
+              "id": "m-17",
+              "name": "Data Lab",
+              "website": "https://example.org"
+            }
+          ],
+          "allowedInstruments": [
+            "synthetic-1"
+          ],
+          "reference": "checkout-1"
+        },
+        "usage": {
+          "spent": 0,
+          "uses": 0
+        },
+        "payment": {
+          "currency": "USD",
+          "amount": 29,
+          "instrument": "synthetic-1",
+          "payee": {
+            "id": "m-17",
+            "name": "Data Lab",
+            "website": "https://example.org"
+          },
+          "openCheckoutHash": "checkout-1"
+        },
+        "sdk": true,
+        "sdkBudgetCents": 100
+      },
+      "http": [
+        {
+          "path": "/verify",
+          "body": {
+            "x402Version": 2,
+            "paymentPayload": {
+              "x402Version": 2,
+              "resource": {
+                "url": "https://example.org/data/9"
+              },
+              "accepted": {
+                "scheme": "exact",
+                "network": "eip155:8453",
+                "asset": "token-A",
+                "payTo": "merchant-1",
+                "amount": "50",
+                "maxTimeoutSeconds": 60,
+                "extra": {}
+              },
+              "payload": {
+                "requestId": "job-9"
+              },
+              "extensions": {
+                "payment-identifier": {
+                  "info": {
+                    "required": true,
+                    "id": "pay_0123456789ABCDEF"
+                  }
+                }
+              }
+            },
+            "paymentRequirements": {
+              "scheme": "exact",
+              "network": "eip155:8453",
+              "asset": "token-A",
+              "payTo": "merchant-1",
+              "amount": "50",
+              "maxTimeoutSeconds": 60,
+              "extra": {}
+            }
+          },
+          "reply": {
+            "kind": "valid"
+          }
+        },
+        {
+          "path": "/settle",
+          "body": {
+            "x402Version": 2,
+            "paymentPayload": {
+              "x402Version": 2,
+              "resource": {
+                "url": "https://example.org/data/9"
+              },
+              "accepted": {
+                "scheme": "exact",
+                "network": "eip155:8453",
+                "asset": "token-A",
+                "payTo": "merchant-1",
+                "amount": "50",
+                "maxTimeoutSeconds": 60,
+                "extra": {}
+              },
+              "payload": {
+                "requestId": "job-9"
+              },
+              "extensions": {
+                "payment-identifier": {
+                  "info": {
+                    "required": true,
+                    "id": "pay_0123456789ABCDEF"
+                  }
+                }
+              }
+            },
+            "paymentRequirements": {
+              "scheme": "exact",
+              "network": "eip155:8453",
+              "asset": "token-A",
+              "payTo": "merchant-1",
+              "amount": "50",
+              "maxTimeoutSeconds": 60,
+              "extra": {}
+            }
+          },
+          "reply": {
+            "kind": "httpError",
+            "response": {
+              "success": false,
+              "network": "eip155:8453",
+              "transaction": "tx-42",
+              "errorReason": "settlement_pending"
+            }
+          }
+        },
+        {
+          "path": "/settle",
+          "body": {
+            "x402Version": 2,
+            "paymentPayload": {
+              "x402Version": 2,
+              "resource": {
+                "url": "https://example.org/data/9"
+              },
+              "accepted": {
+                "scheme": "exact",
+                "network": "eip155:8453",
+                "asset": "token-A",
+                "payTo": "merchant-1",
+                "amount": "50",
+                "maxTimeoutSeconds": 60,
+                "extra": {}
+              },
+              "payload": {
+                "requestId": "job-9"
+              },
+              "extensions": {
+                "payment-identifier": {
+                  "info": {
+                    "required": true,
+                    "id": "pay_0123456789ABCDEF"
+                  }
+                }
+              }
+            },
+            "paymentRequirements": {
+              "scheme": "exact",
+              "network": "eip155:8453",
+              "asset": "token-A",
+              "payTo": "merchant-1",
+              "amount": "50",
+              "maxTimeoutSeconds": 60,
+              "extra": {}
+            }
+          },
+          "reply": {
+            "kind": "result",
+            "response": {
+              "success": true,
+              "network": "eip155:8453",
+              "transaction": "tx-42",
+              "amount": "50"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

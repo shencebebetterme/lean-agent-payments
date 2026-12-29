@@ -4,6 +4,28 @@ import Payments.Budget
 namespace Payments.Checkout
 open X402
 
+/-- A later success cannot erase an inconsistent earlier HTTP error body.
+The SDK still performs the retry. The ledger must have usable evidence
+for both visited responses before a permit is possible. -/
+private theorem receipt_member {o : Order} {es : List Event} {xs : List Reply}
+    (h : receipts o xs = some es) {reply : Reply} (member : reply ∈ xs) :
+    ∃ event, reply.evidence o = some event := by
+  match xs with
+  | [] => simp at member
+  | [x] =>
+    simp [receipts, Option.bind_eq_some_iff] at h
+    obtain ⟨event, he, _⟩ := h
+    simp only [List.mem_singleton] at member
+    exact ⟨event, member.symm ▸ he⟩
+  | [x, y] =>
+    simp [receipts, Option.bind_eq_some_iff] at h
+    obtain ⟨first, hf, last, hl, _⟩ := h
+    simp at member
+    rcases member with rfl | rfl
+    · exact ⟨first, hf⟩
+    · exact ⟨last, hl⟩
+  | _ :: _ :: _ :: _ => simp [receipts] at h
+
 /-- Each permit has a valid identifier, live AP2 approval in both arithmetic
     profiles, a bound quote, explicit monetary evidence, and one settlement.
     The matching delivery completes the original order ledger. -/
@@ -24,6 +46,15 @@ theorem permit_sound {p : AP2.Policy} {s : Store} {a : Submission} {tx : Tx}
   obtain ⟨ha,hn,hm,hf⟩ := (classify_iff ..).mp h
   obtain ⟨_,_,_,es,he,hj,_,hd⟩ := safe_delivery ha
   exact ⟨⟨_,hi,((Identifier.validated_iff ..).mp hi).2,hk⟩,hb,hl,hp,hs,hv,hf,hn,hm,es,he,hj,hd⟩
+
+theorem permitted_http_error {p : AP2.Policy} {s : Store} {a : Submission} {tx : Tx}
+    (h : permit p s a = some tx) {r : Response} {amount : Option Nat}
+    (seen : .httpError r amount ∈ attempts a.purchase.order a.purchase.accepted a.script) :
+    r.success = false ∧ amount.all (· == a.purchase.order.terms.amount) = true := by
+  obtain ⟨_, _, _, _, _, _, _, _, _, _, hr, _⟩ := permit_sound h
+  obtain ⟨_, he⟩ := receipt_member hr seen
+  simp [Reply.evidence] at he
+  exact he.1
 
 /-- Every reservation, including uncertain settlement, uses at most the
     smaller of the exact and SDK-converted caps. -/

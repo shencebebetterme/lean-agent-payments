@@ -39,6 +39,31 @@ uncertain outcomes, and tracks payment and business IDs across orders.
 A fresh permit requires explicit settlement amount evidence. The combined
 differential test uses both upstream SDKs in the same run.
 
+### Verify a checkout recording
+
+A pending HTTP error reports 49 units. The retry reports success for the
+quoted 50 units. The [review case](examples/checkout-review.json) keeps
+the reservation and withholds the permit. Replaying the purchase hits the
+cache. Using the same transaction for another purchase also yields no permit.
+The resulting [SDK recording](examples/checkout-review.sdk.json) has two
+reservations, 58 cents in use and zero permits.
+
+With the build complete, verify both reports offline using Python 3.10+.
+
+```sh
+python3 scripts/verify_checkout.py examples/checkout.json examples/checkout.sdk.json examples/proofs/checkout.lean
+python3 scripts/verify_checkout.py examples/checkout-review.json examples/checkout-review.sdk.json examples/proofs/checkout-review.lean
+python3 scripts/verify_checkout.py examples/checkout.json examples/checkout-invalid.sdk.json examples/proofs/checkout.lean
+```
+
+The third command exits 1 at `observed.decisions[0].permit.transaction`.
+Add `--write` with a new output path to create a checked certificate.
+Exit 0 means the report agrees, including denials. Inspect `permits`
+separately. Input or tool errors exit 2.
+[Replay instructions](docs/checkout.md#recording-and-certificate) cover
+the pinned AP2 evaluator, x402 SDK, local HTTP transport and the bytes
+bound by the certificate. No wallet, credentials or live funds are involved.
+
 ## Trace contract
 
 [delivered.json](examples/delivered.json) shows the normalized records.

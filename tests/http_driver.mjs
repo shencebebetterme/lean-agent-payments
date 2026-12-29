@@ -8,7 +8,7 @@ const fixture = JSON.parse(readFileSync("examples/x402.json"));
 const network = fixture.order.terms.network;
 let supported;
 const endpoint = "https://offline.invalid";
-let active, verifications, requests;
+let active, verifications, requests, exchanges;
 const originalFetch = globalThis.fetch;
 async function simulate(url, options) {
   const path = new URL(url).pathname;
@@ -31,6 +31,7 @@ async function simulate(url, options) {
   if (path === "/verify") {
     verifications++;
     item = {kind:active.verify};
+    exchanges?.push({path,body,reply:structuredClone(item)});
     if (item.kind === "valid" || item.kind === "denied")
       return Response.json({isValid:item.kind === "valid"});
     if (item.kind === "httpError")
@@ -41,6 +42,7 @@ async function simulate(url, options) {
     assert.ok(requests.length <= 2);
     assert.equal(requests.at(-1), requests[0], "retry body changed");
     item = requests.length === 1 ? active.first : active.second;
+    exchanges?.push({path,body,reply:structuredClone(item)});
     if (item.kind === "result" || item.kind === "httpError")
       return Response.json(item.response,{status:item.kind === "result" ? 200 : 402});
   }
@@ -89,11 +91,13 @@ export async function withServer(run, networks=[network]) {
     for (const name of supported) server.register(name,{scheme:"exact", defaultAssetTransferMethod:"default",
       paymentFlows:{default:{default:"authorization",supported:["authorization"]}}});
     await server.initialize();
-    return await run(async row => {
+    return await run(async (row, transcript) => {
+      exchanges = transcript;
       const result = await observe(server,row);
       return {...result, verifyCalls:verifications, settleCalls:requests.length};
     });
   } finally {
+    exchanges = undefined;
     globalThis.fetch = originalFetch;
   }
 }

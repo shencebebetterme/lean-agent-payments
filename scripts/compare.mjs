@@ -51,8 +51,9 @@ try {
       throw Error("the SDK driver requires safe JSON integers");
     return value;
   });
-  const result = execFileSync(".lake/build/bin/payments",[],{
-    encoding:"utf8",input:JSON.stringify(row)+"\n",maxBuffer:32<<20
+  // Validate the original file before any JS key normalization can hide duplicates.
+  const result = execFileSync(".lake/build/bin/payments",[process.argv[2]],{
+    encoding:"utf8",maxBuffer:32<<20
   });
   const report = await compare(row,JSON.parse(result));
   console.log(JSON.stringify(report));

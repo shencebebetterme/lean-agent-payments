@@ -107,8 +107,8 @@ PYTHON=.venv/bin/python node scripts/compare.mjs examples/durable.json
 PYTHON=.venv/bin/python node tests/durable_diff.mjs
 ```
 
-[JavaScript 调度器](../tests/durable_driver.mjs)对照 66 条历史、4,857 个事件、
-359 次 AP2 检查和 240 次模拟 x402 结算调用。对照程序恢复检查点时会用
+[JavaScript 调度器](../tests/durable_driver.mjs)对照 70 条历史、4,969 个事件、
+363 次 AP2 检查和 248 次模拟 x402 结算调用。对照程序恢复检查点时会用
 SDK 重新评估已记录的输入，所有 HTTP 请求都由本地模拟器处理。
 
 ## 使用边界

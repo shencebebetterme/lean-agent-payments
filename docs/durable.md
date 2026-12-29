@@ -129,8 +129,8 @@ PYTHON=.venv/bin/python node scripts/compare.mjs examples/durable.json
 PYTHON=.venv/bin/python node tests/durable_diff.mjs
 ```
 
-The [JavaScript scheduler](../tests/durable_driver.mjs) replays 66 histories
-with 4,857 events, 359 AP2 checks and 240 simulated x402 settlement calls.
+The [JavaScript scheduler](../tests/durable_driver.mjs) replays 70 histories
+with 4,969 events, 363 AP2 checks and 248 simulated x402 settlement calls.
 SDKs run on synthetic inputs with a local fetch replacement. Replaying a
 checkpoint through this comparison re-evaluates recorded SDK observations.
 

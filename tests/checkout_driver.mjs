@@ -36,8 +36,8 @@ function grade(e,sdk,reports,seen) {
     const r = item.response;
     if (!r.transaction || r.network !== e.order.terms.network ||
         (pending && pending !== r.transaction)) return "review";
-    if (item.kind === "result" && r.amount != null && r.amount !== e.order.terms.amount)
-      return "review";
+    if (r.amount != null && r.amount !== e.order.terms.amount) return "review";
+    if (item.kind === "httpError" && r.success) return "review";
     if (item.kind === "result" && r.success) {
       if (r.errorReason || sdk.amount !== e.order.terms.amount) return "review";
       return seen.has(ref(r)) ? "reused_tx" : "ready";
@@ -102,4 +102,23 @@ export async function replay(trace,observe,ap2) {
   const decisions = [];
   for (const e of trace.submissions) decisions.push(await host.submit(e));
   return {decisions,...host.snapshot()};
+}
+
+// Keep AP2 context and each actual HTTP request, including a pending reply
+// hidden by the public SDK's final result. Skipped calls produce empty slots.
+export async function capture(input, observe, ap2) {
+  let current;
+  const host = checkoutSession(input, row => observe(row, current.http),
+    async (policy, usage, payment) => {
+      const result = await ap2(policy, usage, payment);
+      current.ap2 = {policy, usage, payment, ...result};
+      return result;
+    });
+  const decisions = [], calls = [];
+  for (const submission of input.submissions) {
+    current = {ap2:null, http:[]};
+    decisions.push(await host.submit(submission));
+    calls.push(current);
+  }
+  return {input, observed:{decisions,...host.snapshot()}, calls};
 }

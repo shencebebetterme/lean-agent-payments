@@ -1,4 +1,4 @@
-import Payments.CheckoutSafety
+import Payments.CheckoutEvidence
 import Payments.AP2Json
 import Payments.IdentifierJson
 import Payments.Wire
@@ -28,37 +28,23 @@ def submission (j : Json) : Except String Submission := do
     ← j.getObjValAs? String "method", ← j.getObjValAs? String "operationRef"⟩
   return ⟨← Identifier.echo (← j.getObjVal? "extension"), r, s⟩
 
-def status : Outcome → String
-  | .ready _ => "ready"
-  | .pending _ => "pending"
-  | .awaiting => "awaiting"
-  | .reusedTx _ => "reused_tx"
-  | .review => "review"
-
-def label : Gate → String
-  | .invalidIdentifier => "invalid_identifier"
-  | .conflict => "conflict"
-  | .duplicateRequest => "duplicate_request"
-  | .unbound => "unbound"
-  | .exactDenied => "exact_denied"
-  | .sdkDenied => "sdk_denied"
-  | .verificationFailed => "verification_failed"
-  | .cached _ => "cached"
-  | .admit _ => "reserved"
+private def sdkJson (x : SDK) : Json :=
+  let fields := [("outcome", toJson x.outcome), ("verifyCalls", toJson x.verifyCalls),
+    ("settleCalls", toJson x.settleCalls)]
+  let receipt := [("network", toJson x.network), ("transaction", toJson x.transaction),
+    ("errorReason", toJson x.errorReason)]
+  let extra := match x.outcome with
+    | "result" => ("success", toJson x.success) :: ("amount", toJson (x.amount.map toString)) :: receipt
+    | "SettleError" => receipt
+    | _ => []
+  Json.mkObj (fields ++ extra)
 
 def decision (p : AP2.Policy) (s : Store) (a : Submission) : Json :=
-  let g := gate p s a
-  let t := advance p s a
-  let cached := match g with | .cached o => some (status o) | _ => none
-  let code := match g with | .admit _ => status (classify s a) | _ => label g
-  let sdk := match g with
-    | .admit _ | .verificationFailed => observation a.purchase.order a.purchase.accepted a.script
-    | _ => Json.null
-  let receipt := (permit p s a).map fun (network,tx) => Json.mkObj [
-    ("requestId", toJson a.purchase.order.requestId), ("network", toJson network),
-    ("transaction", toJson tx)]
-  Json.mkObj [("status",toJson code), ("cachedStatus",toJson cached), ("sdk",sdk),
-    ("usage",toJson t.usage), ("permit",toJson receipt)]
+  let row := reading p s a
+  let receipt := row.grant.map fun (id, network, tx) => Json.mkObj [
+    ("requestId", toJson id), ("network", toJson network), ("transaction", toJson tx)]
+  Json.mkObj [("status",toJson row.status), ("cachedStatus",toJson row.cachedStatus),
+    ("sdk",toJson (row.sdk.map sdkJson)), ("usage",toJson row.usage), ("permit",toJson receipt)]
 
 def inspect (j : Json) : Except String Json := do
   fields j 4

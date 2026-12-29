@@ -47,6 +47,12 @@ import Lean
 #print axioms Payments.Checkout.trace_safe
 #print axioms Payments.Checkout.remembers
 #print axioms Payments.Checkout.no_second_permit
+#print axioms Payments.Checkout.permitted_http_error
+#print axioms Payments.Checkout.reading_supported
+#print axioms Payments.Checkout.recorded_permits
+#print axioms Payments.Checkout.all_supported
+#print axioms Payments.Checkout.every_usage
+#print axioms Payments.Checkout.report_safe
 
 #print axioms Payments.AP2.precision
 #print axioms Payments.AP2.grid_bounds

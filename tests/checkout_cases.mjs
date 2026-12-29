@@ -27,6 +27,8 @@ export function cases() {
   rows.push(plan([buy(1),buy(2)],{budgetCents:100},{spent:70,uses:1}));
   rows.push(plan([buy(1,e=>e.extension=null),buy(1,e=>e.extension.info.id="bad"),
     buy(1,e=>delete e.extension.info.required),buy(1)]));
+  for (const fields of [{amount:"49"}, {success:true}, {amount:"49",success:true}, {amount:"50"}])
+    rows.push(plan([buy(1,e=>Object.assign(e.first.response,fields)),buy(1)]));
   for (const change of [
     e=>e.method="GET", e=>e.operationRef="other", e=>e.quote.checkoutHash="other",
     e=>e.quote.merchantId="other", e=>e.quote.instrument="other", e=>e.quote.cents=28,

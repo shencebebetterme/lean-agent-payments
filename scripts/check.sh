@@ -9,3 +9,4 @@ lake env leanchecker Payments Main
 python3 tests/test_cli.py
 python3 tests/test_durable.py
 python3 tests/test_journal.py
+python3 -B tests/test_checkout_evidence.py

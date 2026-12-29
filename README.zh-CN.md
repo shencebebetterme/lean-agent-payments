@@ -75,9 +75,52 @@ Lean 的 SDK 预测和实际 SDK 全部一致，其中 1,077 组与整数策略�
 重复支付 ID 会命中缓存或产生冲突，业务请求和交易记录也不能重复获得许可。
 超时及证据不足的支付继续预留额度，等待外部核对。
 
-[复现说明、字段约定和证明](docs/checkout.md)包含 63 条联动历史、345 次提交。
+[复现说明、字段约定和证明](docs/checkout.md)包含 68 条联动历史、356 次提交、
+251 次 AP2 检查和 246 次模拟 x402 结算调用。
 每份输入都从空缓存开始。实际部署还需要可信报价、身份绑定、持久化、原子更新、
 签名与交易终局性检查。模拟程序不接触真实资金。
+
+### 离线复核 SDK 记录
+
+[复核样例](examples/checkout-review.json)的第一次 HTTP 错误报告 49 个单位，重试后
+SDK 返回成功并报告报价的 50 个单位。旧检查器会丢掉错误中的金额。现在，HTTP 错误
+如果声称成功，或者携带与订单不符的金额，就会进入 `review`，保留预留额度并扣留许可。
+同一笔支付重放返回 `cached`，另一订单复用交易返回 `reused_tx`。
+[实际记录](examples/checkout-review.sdk.json)最终有两次预留、共 58 美分，许可数为零。
+
+完成 `lake build` 后，以下命令只需 Python 3.10+ 标准库和 Lean。
+
+```sh
+python3 scripts/verify_checkout.py examples/checkout.json examples/checkout.sdk.json examples/proofs/checkout.lean
+python3 scripts/verify_checkout.py examples/checkout-review.json examples/checkout-review.sdk.json examples/proofs/checkout-review.lean
+python3 scripts/verify_checkout.py examples/checkout.json examples/checkout-invalid.sdk.json examples/proofs/checkout.lean
+```
+
+第三条命令会指出 `observed.decisions[0].permit.transaction` 被替换，退出码为 1。
+记录一致且证书通过内核检查时退出 0，被拒绝的支付也可以有有效证书，需另看 `permits`。
+观测或证书不一致退出 1，输入格式、工具错误及写入已有文件退出 2。
+
+按[依赖安装步骤](docs/checkout.md#evidence)准备 Node 24、Git 和 Python 环境后，
+可以重新调用上游库并导出自己的记录和证书。
+
+```sh
+out="$(mktemp -d)"
+PYTHON=.venv/bin/python node scripts/observe_checkout.mjs examples/checkout.json > "$out/sdk.json"
+python3 scripts/verify_checkout.py --write examples/checkout.json "$out/sdk.json" "$out/Report.lean"
+python3 scripts/verify_checkout.py examples/checkout.json "$out/sdk.json" "$out/Report.lean"
+```
+
+[记录器](scripts/observe_checkout.mjs)保存原请求、逐笔判定、实际 AP2 查询和预算换算、
+x402 SDK 发出的请求体以及测试传输层提供的响应。使用非空的归一化结账历史，
+JSON 整数须为非负安全整数，代币原子单位用规范十进制字符串。证书与记录均含明文，
+只用合成数据。[核验器](scripts/verify_checkout.py)拒绝重复键，逐项比对实际记录，
+再从观测值重建[证书](examples/proofs/checkout.lean)，逐字节比对并仅运行新生成的副本。
+两份原始文件的 SHA-256 摘要在 Lean 外核对。即使只追加换行，也需要新证书。
+
+[`report_safe` 证明](Payments/CheckoutEvidence.lean)覆盖每步使用额度、许可总数、
+网络与交易组合的唯一性，以及每份许可对应的 AP2 授权、实际请求及结算证据。
+内核核验类型化记录，信任 JSON 投影、SDK 版本、传输层采集和观测来源。
+HTTP 响应由本地测试程序提供，无法据此证明真实资金的交易终局性。
 
 ## 用真实 SDK 对照自定义输入
 

@@ -113,7 +113,7 @@ def gate (p : AP2.Policy) (s : Store) (a : Submission) : Gate :=
 def reports (a : Submission) : List Tx :=
   (attempts a.purchase.order a.purchase.accepted a.script).filterMap fun r =>
     match r with
-    | .result resp _ | .httpError resp =>
+    | .result resp _ | .httpError resp _ =>
       if resp.transaction = "" then none else some (resp.network,resp.transaction)
     | _ => none
 

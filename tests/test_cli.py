@@ -133,6 +133,18 @@ halt, = run([full])
 assert halt["decisions"][0]["status"] == "exact_denied"
 assert halt["decisions"][0]["sdk"] is None and halt["usage"] == upward["usage"]
 assert halt["permits"] == halt["reservations"] == 0
+for fields in [{"success": True}, {"amount": "49"}, {"success": True, "amount": "49"}]:
+    suspect = deepcopy(item)
+    suspect["first"]["response"].update(fields)
+    trial, = run([dict(checkout, submissions=[suspect, item])])
+    first, replayed = trial["decisions"]
+    assert first["sdk"]["success"] and first["sdk"]["settleCalls"] == 2
+    assert first["status"] == replayed["cachedStatus"] == "review"
+    assert trial["reservations"] == 1 and trial["permits"] == 0
+    assert trial["usage"] == {"spent": 29, "uses": 1}
+matched = deepcopy(item)
+matched["first"]["response"]["amount"] = "50"
+assert run([dict(checkout, submissions=[matched])])[0]["permits"] == 1
 run([dict(checkout,usage=None),dict(checkout,usage={"spent":101,"uses":0}),
      dict(checkout,submissions=[dict(item,unknown=True)])],2)
 print("Checkout reservations, SDK rounding gate, replay and transaction reuse passed")
