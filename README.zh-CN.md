@@ -1,6 +1,12 @@
 # Lean Agent Payments · 智能体支付
 
-[English 与证明索引](README.md) · [Lean 项目目录](https://github.com/shencebebetterme/lean-portfolio/blob/main/README.zh-CN.md)
+[English 与证明索引](README.md) · [LeanFactory](https://github.com/shencebebetterme/LeanFactory/blob/main/README.zh-CN.md)
+
+根据事件记录核验 AP2 授权、x402 结算和资源交付。Lean 4 检查器离线追踪单笔订单及多订单共享预算，处理重试与待确认付款，不签名或发起支付。
+
+[复验命令与证明](https://github.com/shencebebetterme/LeanFactory/blob/main/PROJECTS.md#lean-agent-payments)
+
+## 重放支付记录
 
 ```sh
 lake build

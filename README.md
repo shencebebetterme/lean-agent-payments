@@ -1,10 +1,12 @@
 # Lean Agent Payments
 
-[中文说明](README.zh-CN.md) · [Lean Portfolio](https://github.com/shencebebetterme/lean-portfolio)
+[中文说明](README.zh-CN.md) · [LeanFactory](https://github.com/shencebebetterme/LeanFactory)
 
-A pending settlement can still succeed. Can the server reconcile it safely
-and deliver exactly the resource the customer authorized? This offline
-checker handles single-order histories and a multi-order checkout log. It never contacts a facilitator, signs or sends a payment.
+Check AP2 authorizations, x402 settlement and resource delivery against recorded events. The offline Lean 4 checker tracks single orders and shared checkout budgets, including retries and pending payments. It never signs or sends a payment.
+
+[Replay a proof](https://github.com/shencebebetterme/LeanFactory/blob/main/PROJECTS.md#lean-agent-payments)
+
+## Run a payment replay
 
 ```sh
 lake build
