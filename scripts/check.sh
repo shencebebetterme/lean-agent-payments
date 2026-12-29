@@ -10,3 +10,5 @@ python3 tests/test_cli.py
 python3 tests/test_durable.py
 python3 tests/test_journal.py
 python3 -B tests/test_checkout_evidence.py
+python3 -B -S tests/test_settlement.py
+python3 -B -S tests/test_settlement_evidence.py

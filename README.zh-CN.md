@@ -65,6 +65,23 @@ Lean 的 SDK 预测和实际 SDK 全部一致，其中 1,077 组与整数策略�
 服务端强制要求。使用 `node tests/id_diff.mjs` 可运行 1,102 个 SDK 差分用例。
 输入契约和三组输出见[支付标识符](docs/x402.md#payment-identifier)。
 
+## 结算回执丢失后，多扣了 29 美分
+
+两笔订单在 100 美分预算内预留了 74 美分。支付服务提交扣款后，进程在付款方确认前退出。
+若扣款和幂等索引原子提交，重试后仍只有两笔扣款。若分两次提交，
+同样的重试会留下三笔扣款，合计 103 美分。
+
+```sh
+python3 -S scripts/verify_settlement.py examples/settlement-retry.json --verify examples/proofs/settlement-retry.lean
+python3 -S scripts/verify_settlement.py examples/settlement-pending.json --verify examples/proofs/settlement-pending.lean
+python3 -S scripts/verify_settlement.py examples/settlement-duplicate.json --verify examples/proofs/settlement-duplicate.lean
+```
+
+最后一条命令复验失败证明，在下标 6 检出重复扣款，退出码为 1。
+[SQLite 复现实验](docs/settlement.zh-CN.md)只需 Python 标准库和 Lean。
+[证明](Payments/SettlementSafety.lean)覆盖每次退出后的记录，包括付款方尚未确认的扣款。
+两个独立本地数据库处理合成订单，不涉及真实资金。
+
 ## 服务端已执行，确认却丢了
 
 运行 `lake exe payments examples/durable.json`。两个工作进程竞争同一笔订单，

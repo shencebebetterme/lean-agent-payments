@@ -1,0 +1,717 @@
+{
+  "mode": "settlement",
+  "policy": {
+    "currency": "USD",
+    "minimum": 1,
+    "maximum": 50,
+    "budgetCents": 100,
+    "maxUses": 4,
+    "allowedPayees": [
+      {
+        "id": "m-17",
+        "name": "Data Lab",
+        "website": "https://example.org"
+      }
+    ],
+    "allowedInstruments": [
+      "synthetic-1"
+    ],
+    "reference": "checkout-1"
+  },
+  "usage": {
+    "spent": 0,
+    "uses": 0
+  },
+  "requests": [
+    {
+      "extension": {
+        "info": {
+          "required": true,
+          "id": "pay_sqlite_test_0"
+        }
+      },
+      "quote": {
+        "mandate": {
+          "requestId": "job-0",
+          "resource": "https://example.org/data/0",
+          "network": "eip155:8453",
+          "asset": "token-A",
+          "payTo": "merchant-1",
+          "cap": "100"
+        },
+        "merchantId": "m-17",
+        "checkoutHash": "checkout-1",
+        "instrument": "synthetic-1",
+        "cents": 29,
+        "atomic": "50",
+        "method": "POST",
+        "operationRef": "normalized-job-0"
+      },
+      "payment": {
+        "currency": "USD",
+        "amount": 29,
+        "instrument": "synthetic-1",
+        "payee": {
+          "id": "m-17",
+          "name": "Data Lab",
+          "website": "https://example.org"
+        },
+        "openCheckoutHash": "checkout-1"
+      },
+      "method": "POST",
+      "operationRef": "normalized-job-0",
+      "order": {
+        "requestId": "job-0",
+        "resource": "https://example.org/data/0",
+        "terms": {
+          "scheme": "exact",
+          "network": "eip155:8453",
+          "asset": "token-A",
+          "payTo": "merchant-1",
+          "amount": "50",
+          "maxTimeoutSeconds": 60,
+          "extra": {}
+        }
+      },
+      "accepted": {
+        "requestId": "job-0",
+        "resource": "https://example.org/data/0",
+        "terms": {
+          "scheme": "exact",
+          "network": "eip155:8453",
+          "asset": "token-A",
+          "payTo": "merchant-1",
+          "amount": "50",
+          "maxTimeoutSeconds": 60,
+          "extra": {}
+        }
+      },
+      "verify": "valid"
+    },
+    {
+      "extension": {
+        "info": {
+          "required": true,
+          "id": "pay_sqlite_test_1"
+        }
+      },
+      "quote": {
+        "mandate": {
+          "requestId": "job-1",
+          "resource": "https://example.org/data/1",
+          "network": "eip155:8453",
+          "asset": "token-A",
+          "payTo": "merchant-1",
+          "cap": "100"
+        },
+        "merchantId": "m-17",
+        "checkoutHash": "checkout-1",
+        "instrument": "synthetic-1",
+        "cents": 45,
+        "atomic": "90",
+        "method": "POST",
+        "operationRef": "normalized-job-1"
+      },
+      "payment": {
+        "currency": "USD",
+        "amount": 45,
+        "instrument": "synthetic-1",
+        "payee": {
+          "id": "m-17",
+          "name": "Data Lab",
+          "website": "https://example.org"
+        },
+        "openCheckoutHash": "checkout-1"
+      },
+      "method": "POST",
+      "operationRef": "normalized-job-1",
+      "order": {
+        "requestId": "job-1",
+        "resource": "https://example.org/data/1",
+        "terms": {
+          "scheme": "exact",
+          "network": "eip155:8453",
+          "asset": "token-A",
+          "payTo": "merchant-1",
+          "amount": "90",
+          "maxTimeoutSeconds": 60,
+          "extra": {}
+        }
+      },
+      "accepted": {
+        "requestId": "job-1",
+        "resource": "https://example.org/data/1",
+        "terms": {
+          "scheme": "exact",
+          "network": "eip155:8453",
+          "asset": "token-A",
+          "payTo": "merchant-1",
+          "amount": "90",
+          "maxTimeoutSeconds": 60,
+          "extra": {}
+        }
+      },
+      "verify": "valid"
+    },
+    {
+      "extension": {
+        "info": {
+          "required": true,
+          "id": "pay_sqlite_test_2"
+        }
+      },
+      "quote": {
+        "mandate": {
+          "requestId": "job-2",
+          "resource": "https://example.org/data/2",
+          "network": "eip155:8453",
+          "asset": "token-A",
+          "payTo": "merchant-1",
+          "cap": "100"
+        },
+        "merchantId": "m-17",
+        "checkoutHash": "checkout-1",
+        "instrument": "synthetic-1",
+        "cents": 35,
+        "atomic": "70",
+        "method": "POST",
+        "operationRef": "normalized-job-2"
+      },
+      "payment": {
+        "currency": "USD",
+        "amount": 35,
+        "instrument": "synthetic-1",
+        "payee": {
+          "id": "m-17",
+          "name": "Data Lab",
+          "website": "https://example.org"
+        },
+        "openCheckoutHash": "checkout-1"
+      },
+      "method": "POST",
+      "operationRef": "normalized-job-2",
+      "order": {
+        "requestId": "job-2",
+        "resource": "https://example.org/data/2",
+        "terms": {
+          "scheme": "exact",
+          "network": "eip155:8453",
+          "asset": "token-A",
+          "payTo": "merchant-1",
+          "amount": "70",
+          "maxTimeoutSeconds": 60,
+          "extra": {}
+        }
+      },
+      "accepted": {
+        "requestId": "job-2",
+        "resource": "https://example.org/data/2",
+        "terms": {
+          "scheme": "exact",
+          "network": "eip155:8453",
+          "asset": "token-A",
+          "payTo": "merchant-1",
+          "amount": "70",
+          "maxTimeoutSeconds": 60,
+          "extra": {}
+        }
+      },
+      "verify": "valid"
+    }
+  ],
+  "frames": [
+    {
+      "request": 0,
+      "exitCode": 70,
+      "observed": {
+        "usage": {
+          "spent": 0,
+          "uses": 0
+        },
+        "holds": [],
+        "charges": [],
+        "acknowledgements": []
+      }
+    },
+    {
+      "request": 0,
+      "exitCode": 71,
+      "observed": {
+        "usage": {
+          "spent": 29,
+          "uses": 1
+        },
+        "holds": [
+          {
+            "key": "pay_sqlite_test_0",
+            "requestId": "job-0",
+            "operationRef": "normalized-job-0",
+            "network": "eip155:8453",
+            "asset": "token-A",
+            "payTo": "merchant-1",
+            "atomic": 50,
+            "cents": 29
+          }
+        ],
+        "charges": [],
+        "acknowledgements": []
+      }
+    },
+    {
+      "request": 1,
+      "exitCode": 72,
+      "observed": {
+        "usage": {
+          "spent": 74,
+          "uses": 2
+        },
+        "holds": [
+          {
+            "key": "pay_sqlite_test_1",
+            "requestId": "job-1",
+            "operationRef": "normalized-job-1",
+            "network": "eip155:8453",
+            "asset": "token-A",
+            "payTo": "merchant-1",
+            "atomic": 90,
+            "cents": 45
+          },
+          {
+            "key": "pay_sqlite_test_0",
+            "requestId": "job-0",
+            "operationRef": "normalized-job-0",
+            "network": "eip155:8453",
+            "asset": "token-A",
+            "payTo": "merchant-1",
+            "atomic": 50,
+            "cents": 29
+          }
+        ],
+        "charges": [],
+        "acknowledgements": []
+      }
+    },
+    {
+      "request": 2,
+      "exitCode": 10,
+      "observed": {
+        "usage": {
+          "spent": 74,
+          "uses": 2
+        },
+        "holds": [
+          {
+            "key": "pay_sqlite_test_1",
+            "requestId": "job-1",
+            "operationRef": "normalized-job-1",
+            "network": "eip155:8453",
+            "asset": "token-A",
+            "payTo": "merchant-1",
+            "atomic": 90,
+            "cents": 45
+          },
+          {
+            "key": "pay_sqlite_test_0",
+            "requestId": "job-0",
+            "operationRef": "normalized-job-0",
+            "network": "eip155:8453",
+            "asset": "token-A",
+            "payTo": "merchant-1",
+            "atomic": 50,
+            "cents": 29
+          }
+        ],
+        "charges": [],
+        "acknowledgements": []
+      }
+    },
+    {
+      "request": 1,
+      "exitCode": 0,
+      "observed": {
+        "usage": {
+          "spent": 74,
+          "uses": 2
+        },
+        "holds": [
+          {
+            "key": "pay_sqlite_test_1",
+            "requestId": "job-1",
+            "operationRef": "normalized-job-1",
+            "network": "eip155:8453",
+            "asset": "token-A",
+            "payTo": "merchant-1",
+            "atomic": 90,
+            "cents": 45
+          },
+          {
+            "key": "pay_sqlite_test_0",
+            "requestId": "job-0",
+            "operationRef": "normalized-job-0",
+            "network": "eip155:8453",
+            "asset": "token-A",
+            "payTo": "merchant-1",
+            "atomic": 50,
+            "cents": 29
+          }
+        ],
+        "charges": [
+          {
+            "tx": 1,
+            "bill": {
+              "key": "pay_sqlite_test_1",
+              "requestId": "job-1",
+              "operationRef": "normalized-job-1",
+              "network": "eip155:8453",
+              "asset": "token-A",
+              "payTo": "merchant-1",
+              "atomic": 90,
+              "cents": 45
+            }
+          }
+        ],
+        "acknowledgements": [
+          {
+            "tx": 1,
+            "bill": {
+              "key": "pay_sqlite_test_1",
+              "requestId": "job-1",
+              "operationRef": "normalized-job-1",
+              "network": "eip155:8453",
+              "asset": "token-A",
+              "payTo": "merchant-1",
+              "atomic": 90,
+              "cents": 45
+            }
+          }
+        ]
+      }
+    },
+    {
+      "request": 0,
+      "exitCode": 73,
+      "observed": {
+        "usage": {
+          "spent": 74,
+          "uses": 2
+        },
+        "holds": [
+          {
+            "key": "pay_sqlite_test_1",
+            "requestId": "job-1",
+            "operationRef": "normalized-job-1",
+            "network": "eip155:8453",
+            "asset": "token-A",
+            "payTo": "merchant-1",
+            "atomic": 90,
+            "cents": 45
+          },
+          {
+            "key": "pay_sqlite_test_0",
+            "requestId": "job-0",
+            "operationRef": "normalized-job-0",
+            "network": "eip155:8453",
+            "asset": "token-A",
+            "payTo": "merchant-1",
+            "atomic": 50,
+            "cents": 29
+          }
+        ],
+        "charges": [
+          {
+            "tx": 2,
+            "bill": {
+              "key": "pay_sqlite_test_0",
+              "requestId": "job-0",
+              "operationRef": "normalized-job-0",
+              "network": "eip155:8453",
+              "asset": "token-A",
+              "payTo": "merchant-1",
+              "atomic": 50,
+              "cents": 29
+            }
+          },
+          {
+            "tx": 1,
+            "bill": {
+              "key": "pay_sqlite_test_1",
+              "requestId": "job-1",
+              "operationRef": "normalized-job-1",
+              "network": "eip155:8453",
+              "asset": "token-A",
+              "payTo": "merchant-1",
+              "atomic": 90,
+              "cents": 45
+            }
+          }
+        ],
+        "acknowledgements": [
+          {
+            "tx": 1,
+            "bill": {
+              "key": "pay_sqlite_test_1",
+              "requestId": "job-1",
+              "operationRef": "normalized-job-1",
+              "network": "eip155:8453",
+              "asset": "token-A",
+              "payTo": "merchant-1",
+              "atomic": 90,
+              "cents": 45
+            }
+          }
+        ]
+      }
+    },
+    {
+      "request": 0,
+      "exitCode": 74,
+      "observed": {
+        "usage": {
+          "spent": 74,
+          "uses": 2
+        },
+        "holds": [
+          {
+            "key": "pay_sqlite_test_1",
+            "requestId": "job-1",
+            "operationRef": "normalized-job-1",
+            "network": "eip155:8453",
+            "asset": "token-A",
+            "payTo": "merchant-1",
+            "atomic": 90,
+            "cents": 45
+          },
+          {
+            "key": "pay_sqlite_test_0",
+            "requestId": "job-0",
+            "operationRef": "normalized-job-0",
+            "network": "eip155:8453",
+            "asset": "token-A",
+            "payTo": "merchant-1",
+            "atomic": 50,
+            "cents": 29
+          }
+        ],
+        "charges": [
+          {
+            "tx": 2,
+            "bill": {
+              "key": "pay_sqlite_test_0",
+              "requestId": "job-0",
+              "operationRef": "normalized-job-0",
+              "network": "eip155:8453",
+              "asset": "token-A",
+              "payTo": "merchant-1",
+              "atomic": 50,
+              "cents": 29
+            }
+          },
+          {
+            "tx": 1,
+            "bill": {
+              "key": "pay_sqlite_test_1",
+              "requestId": "job-1",
+              "operationRef": "normalized-job-1",
+              "network": "eip155:8453",
+              "asset": "token-A",
+              "payTo": "merchant-1",
+              "atomic": 90,
+              "cents": 45
+            }
+          }
+        ],
+        "acknowledgements": [
+          {
+            "tx": 1,
+            "bill": {
+              "key": "pay_sqlite_test_1",
+              "requestId": "job-1",
+              "operationRef": "normalized-job-1",
+              "network": "eip155:8453",
+              "asset": "token-A",
+              "payTo": "merchant-1",
+              "atomic": 90,
+              "cents": 45
+            }
+          }
+        ]
+      }
+    },
+    {
+      "request": 0,
+      "exitCode": 75,
+      "observed": {
+        "usage": {
+          "spent": 74,
+          "uses": 2
+        },
+        "holds": [
+          {
+            "key": "pay_sqlite_test_1",
+            "requestId": "job-1",
+            "operationRef": "normalized-job-1",
+            "network": "eip155:8453",
+            "asset": "token-A",
+            "payTo": "merchant-1",
+            "atomic": 90,
+            "cents": 45
+          },
+          {
+            "key": "pay_sqlite_test_0",
+            "requestId": "job-0",
+            "operationRef": "normalized-job-0",
+            "network": "eip155:8453",
+            "asset": "token-A",
+            "payTo": "merchant-1",
+            "atomic": 50,
+            "cents": 29
+          }
+        ],
+        "charges": [
+          {
+            "tx": 2,
+            "bill": {
+              "key": "pay_sqlite_test_0",
+              "requestId": "job-0",
+              "operationRef": "normalized-job-0",
+              "network": "eip155:8453",
+              "asset": "token-A",
+              "payTo": "merchant-1",
+              "atomic": 50,
+              "cents": 29
+            }
+          },
+          {
+            "tx": 1,
+            "bill": {
+              "key": "pay_sqlite_test_1",
+              "requestId": "job-1",
+              "operationRef": "normalized-job-1",
+              "network": "eip155:8453",
+              "asset": "token-A",
+              "payTo": "merchant-1",
+              "atomic": 90,
+              "cents": 45
+            }
+          }
+        ],
+        "acknowledgements": [
+          {
+            "tx": 2,
+            "bill": {
+              "key": "pay_sqlite_test_0",
+              "requestId": "job-0",
+              "operationRef": "normalized-job-0",
+              "network": "eip155:8453",
+              "asset": "token-A",
+              "payTo": "merchant-1",
+              "atomic": 50,
+              "cents": 29
+            }
+          },
+          {
+            "tx": 1,
+            "bill": {
+              "key": "pay_sqlite_test_1",
+              "requestId": "job-1",
+              "operationRef": "normalized-job-1",
+              "network": "eip155:8453",
+              "asset": "token-A",
+              "payTo": "merchant-1",
+              "atomic": 90,
+              "cents": 45
+            }
+          }
+        ]
+      }
+    },
+    {
+      "request": 0,
+      "exitCode": 0,
+      "observed": {
+        "usage": {
+          "spent": 74,
+          "uses": 2
+        },
+        "holds": [
+          {
+            "key": "pay_sqlite_test_1",
+            "requestId": "job-1",
+            "operationRef": "normalized-job-1",
+            "network": "eip155:8453",
+            "asset": "token-A",
+            "payTo": "merchant-1",
+            "atomic": 90,
+            "cents": 45
+          },
+          {
+            "key": "pay_sqlite_test_0",
+            "requestId": "job-0",
+            "operationRef": "normalized-job-0",
+            "network": "eip155:8453",
+            "asset": "token-A",
+            "payTo": "merchant-1",
+            "atomic": 50,
+            "cents": 29
+          }
+        ],
+        "charges": [
+          {
+            "tx": 2,
+            "bill": {
+              "key": "pay_sqlite_test_0",
+              "requestId": "job-0",
+              "operationRef": "normalized-job-0",
+              "network": "eip155:8453",
+              "asset": "token-A",
+              "payTo": "merchant-1",
+              "atomic": 50,
+              "cents": 29
+            }
+          },
+          {
+            "tx": 1,
+            "bill": {
+              "key": "pay_sqlite_test_1",
+              "requestId": "job-1",
+              "operationRef": "normalized-job-1",
+              "network": "eip155:8453",
+              "asset": "token-A",
+              "payTo": "merchant-1",
+              "atomic": 90,
+              "cents": 45
+            }
+          }
+        ],
+        "acknowledgements": [
+          {
+            "tx": 2,
+            "bill": {
+              "key": "pay_sqlite_test_0",
+              "requestId": "job-0",
+              "operationRef": "normalized-job-0",
+              "network": "eip155:8453",
+              "asset": "token-A",
+              "payTo": "merchant-1",
+              "atomic": 50,
+              "cents": 29
+            }
+          },
+          {
+            "tx": 1,
+            "bill": {
+              "key": "pay_sqlite_test_1",
+              "requestId": "job-1",
+              "operationRef": "normalized-job-1",
+              "network": "eip155:8453",
+              "asset": "token-A",
+              "payTo": "merchant-1",
+              "atomic": 90,
+              "cents": 45
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

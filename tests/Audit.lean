@@ -81,6 +81,11 @@ import Lean
 #print axioms Payments.Durable.reconcile
 #print axioms Payments.Durable.permit_once
 
+#print axioms Payments.Settlement.sound
+#print axioms Payments.Settlement.Covered.balance
+#print axioms Payments.Settlement.Covered.dual_limit
+#print axioms Payments.Settlement.SafeTrace.same_charge
+
 -- Select declarations by their defining modules. This also checks private
 -- helpers and generated lemmas absent from the human-readable list above.
 open Lean in

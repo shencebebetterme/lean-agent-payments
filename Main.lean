@@ -1,4 +1,5 @@
 import Payments.DurableJson
+import Payments.SettlementJson
 import Payments.CheckoutJson
 import Payments
 import Lean.Data.Json
@@ -51,6 +52,7 @@ def handle (j : Json) : Except String Json := do
   match ← j.getObjValAs? String "mode" with
   | "checkout" => Checkout.inspect j
   | "durable" => Durable.inspect j
+  | "settlement" => Settlement.inspect j
   | "x402" => flow j
   | "x402-id" => Identifier.inspect j
   | "x402-select" => selection j

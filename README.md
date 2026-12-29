@@ -23,6 +23,25 @@ A normal verdict exits 0. Check `valid` and `state.phase` separately.
 A valid trace may still be awaiting confirmation. Invalid transitions
 report a zero-based event index and the preceding state. Parse errors exit 2.
 
+## A lost settlement reply costs 29 extra cents
+
+Two jobs reserve 74 cents against a 100-cent cap. A provider commits a debit
+and the process dies before the payer sees the reply. With atomic
+deduplication, retries leave two debits. With the index written in a second
+transaction, the same retries leave three debits worth 103 cents.
+
+```sh
+python3 -S scripts/verify_settlement.py examples/settlement-retry.json --verify examples/proofs/settlement-retry.lean
+python3 -S scripts/verify_settlement.py examples/settlement-pending.json --verify examples/proofs/settlement-pending.lean
+python3 -S scripts/verify_settlement.py examples/settlement-duplicate.json --verify examples/proofs/settlement-duplicate.lean
+```
+
+The last command checks a proof of failure and exits 1 at frame 6.
+[Reproduce the SQLite experiment](docs/settlement.md) with Python's standard
+library. The [proofs](Payments/SettlementSafety.lean) cover each recorded
+prefix, including debits still missing payer acknowledgements. These are
+synthetic purchases in two real local databases. No funds move.
+
 ## When a receiver commits just before restart
 
 Run `lake exe payments examples/durable.json`. Two workers prepare the same

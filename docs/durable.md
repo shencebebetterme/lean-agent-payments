@@ -149,3 +149,6 @@ the reservation without issuing a permit. Reconciliation of those payments,
 network transmission, signatures, finality, external side effects, recovery
 inside a settlement call and eventual delivery are outside the proof. JSON
 parsing, local SQLite behavior and the SDK adapters are checked by tests.
+
+The [settlement experiment](settlement.md) checks the window between a
+provider debit and a payer receipt in a separate pair of SQLite journals.
