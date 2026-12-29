@@ -24,7 +24,7 @@ try {
     writeFileSync(input,JSON.stringify(row));
     return check(input,ok);
   };
-  for (const name of ["ap2-boundary","ap2-upward","x402-id","x402-select","x402-percent","x402","checkout"]) {
+  for (const name of ["ap2-boundary","ap2-upward","x402-id","x402-select","x402-percent","x402","checkout","durable"]) {
     const report = check("examples/"+name+".json");
     if (report.mode === "ap2") assert.ok(report.lean.differs);
   }
@@ -46,10 +46,15 @@ try {
   assert.equal(report.observed.permits,1);
   assert.equal(report.observed.decisions[1].status,"cached");
   assert.equal(report.observed.decisions[0].permit.network,net);
+  const durable = check("examples/durable.json");
+  assert.equal(durable.observed.received.length,1);
+  const saved = durable.observed.checkpoint;
+  const recovered = custom({mode:"durable",checkpoint:saved,submissions:[],events:[]});
+  assert.deepEqual(recovered.observed.checkpoint,saved);
   check("examples/delivered.json",false);
   custom({...t,usage:{uses:0,spent:2**53}},false);
   custom({...t,submissions:[{...s,method:42}]},false);
-  console.log("All seven SDK comparison modes, a changed network, merchant fallback and CLI errors passed");
+  console.log("All eight SDK comparison modes, a changed network, merchant fallback and CLI errors passed");
 } finally {
   rmSync(dir,{recursive:true,force:true});
 }

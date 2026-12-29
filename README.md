@@ -21,6 +21,16 @@ A normal verdict exits 0. Check `valid` and `state.phase` separately.
 A valid trace may still be awaiting confirmation. Invalid transitions
 report a zero-based event index and the preceding state. Parse errors exit 2.
 
+## When a receiver commits just before restart
+
+Run `lake exe payments examples/durable.json`. Two workers prepare the same
+checkout. One reserves 29 cents and the other loses its snapshot. A restart,
+a cached submission, a lost acknowledgement and a redelivery leave exactly
+one reservation and one receiver effect. The [recovery guide](docs/durable.md)
+includes a local SQLite journal, checkpoint replay, [Lean proofs](Payments/Recovery.lean)
+and tests that terminate a worker on each side of three SQL commits.
+Everything uses offline synthetic data.
+
 ## Combined checkout
 
 Run `lake exe payments examples/checkout.json`. The [checkout model](docs/checkout.md)
@@ -93,7 +103,7 @@ validator. Use fresh synthetic data, never payment secrets.
 
 Run `node scripts/compare.mjs examples/x402.json` after building and installing
 the Node dependencies. The [comparison guide](docs/replay.md) covers all
-seven SDK projections and the Python setup for AP2 and checkout. A matching
+eight SDK projections and the Python setup for AP2 and checkout. A matching
 SDK output and permission to deliver are independent results.
 
 ## AP2 Python SDK comparison

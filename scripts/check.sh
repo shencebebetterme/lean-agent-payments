@@ -7,3 +7,5 @@ lake env lean -DwarningAsError=true tests/Examples.lean
 lake env lean -DwarningAsError=true tests/Audit.lean
 lake env leanchecker Payments Main
 python3 tests/test_cli.py
+python3 tests/test_durable.py
+python3 tests/test_journal.py

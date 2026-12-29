@@ -1,0 +1,199 @@
+{
+  "mode": "durable",
+  "checkpoint": {
+    "policy": {
+      "currency": "USD",
+      "minimum": 1,
+      "maximum": 50,
+      "budgetCents": 100,
+      "maxUses": 4,
+      "allowedPayees": [
+        {
+          "id": "m-17",
+          "name": "Data Lab",
+          "website": "https://example.org"
+        }
+      ],
+      "allowedInstruments": [
+        "synthetic-1"
+      ],
+      "reference": "checkout-1"
+    },
+    "usage": {
+      "spent": 0,
+      "uses": 0
+    },
+    "log": []
+  },
+  "submissions": [
+    {
+      "extension": {
+        "info": {
+          "required": true,
+          "id": "pay_0123456789ABCDEF"
+        }
+      },
+      "quote": {
+        "mandate": {
+          "requestId": "job-9",
+          "resource": "https://example.org/data/9",
+          "network": "eip155:8453",
+          "asset": "token-A",
+          "payTo": "merchant-1",
+          "cap": "75"
+        },
+        "merchantId": "m-17",
+        "checkoutHash": "checkout-1",
+        "instrument": "synthetic-1",
+        "cents": 29,
+        "atomic": "50",
+        "method": "POST",
+        "operationRef": "normalized-job-9"
+      },
+      "payment": {
+        "currency": "USD",
+        "amount": 29,
+        "instrument": "synthetic-1",
+        "payee": {
+          "id": "m-17",
+          "name": "Data Lab",
+          "website": "https://example.org"
+        },
+        "openCheckoutHash": "checkout-1"
+      },
+      "method": "POST",
+      "operationRef": "normalized-job-9",
+      "order": {
+        "requestId": "job-9",
+        "resource": "https://example.org/data/9",
+        "terms": {
+          "scheme": "exact",
+          "network": "eip155:8453",
+          "asset": "token-A",
+          "payTo": "merchant-1",
+          "amount": "50",
+          "maxTimeoutSeconds": 60,
+          "extra": {}
+        }
+      },
+      "accepted": {
+        "requestId": "job-9",
+        "resource": "https://example.org/data/9",
+        "terms": {
+          "scheme": "exact",
+          "network": "eip155:8453",
+          "asset": "token-A",
+          "payTo": "merchant-1",
+          "amount": "50",
+          "maxTimeoutSeconds": 60,
+          "extra": {}
+        }
+      },
+      "verify": "valid",
+      "first": {
+        "kind": "httpError",
+        "response": {
+          "success": false,
+          "network": "eip155:8453",
+          "transaction": "tx-42",
+          "errorReason": "settlement_pending"
+        }
+      },
+      "second": {
+        "kind": "result",
+        "response": {
+          "success": true,
+          "network": "eip155:8453",
+          "transaction": "tx-42",
+          "amount": "50"
+        }
+      }
+    }
+  ],
+  "events": [
+    {
+      "op": "prepare",
+      "worker": "red",
+      "index": 0
+    },
+    {
+      "op": "prepare",
+      "worker": "blue",
+      "index": 0
+    },
+    {
+      "op": "commit",
+      "worker": "red",
+      "index": 0
+    },
+    {
+      "op": "commit",
+      "worker": "blue",
+      "index": 0
+    },
+    {
+      "op": "restart"
+    },
+    {
+      "op": "prepare",
+      "worker": "blue",
+      "index": 0
+    },
+    {
+      "op": "commit",
+      "worker": "blue",
+      "index": 0
+    },
+    {
+      "op": "ack",
+      "ticket": {
+        "requestId": "job-9",
+        "resource": "https://example.org/data/9",
+        "key": "pay_0123456789ABCDEF",
+        "operationRef": "normalized-job-9",
+        "method": "POST",
+        "network": "eip155:8453",
+        "transaction": "tx-42"
+      }
+    },
+    {
+      "op": "receive",
+      "ticket": {
+        "requestId": "job-9",
+        "resource": "https://example.org/data/9",
+        "key": "pay_0123456789ABCDEF",
+        "operationRef": "normalized-job-9",
+        "method": "POST",
+        "network": "eip155:8453",
+        "transaction": "tx-42"
+      }
+    },
+    {
+      "op": "restart"
+    },
+    {
+      "op": "receive",
+      "ticket": {
+        "requestId": "job-9",
+        "resource": "https://example.org/data/9",
+        "key": "pay_0123456789ABCDEF",
+        "operationRef": "normalized-job-9",
+        "method": "POST",
+        "network": "eip155:8453",
+        "transaction": "tx-42"
+      }
+    },
+    {
+      "op": "ack",
+      "ticket": {
+        "requestId": "job-9",
+        "resource": "https://example.org/data/9",
+        "key": "pay_0123456789ABCDEF",
+        "operationRef": "normalized-job-9",
+        "method": "POST",
+        "network": "eip155:8453",
+        "transaction": "tx-42"
+      }
+    }
+  ]
+}

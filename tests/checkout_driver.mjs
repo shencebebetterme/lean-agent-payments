@@ -49,11 +49,10 @@ function grade(e,sdk,reports,seen) {
   return "pending";
 }
 
-export async function replay(trace,observe,ap2) {
+export function checkoutSession(trace,observe,ap2) {
   let usage = {...trace.usage}, permits = 0;
   const saved = new Map(), business = new Set(), seen = new Set();
-  const decisions = [];
-  for (const e of trace.submissions) {
+  async function submit(e) {
     const payload = e.extension ? {extensions:{[PAYMENT_IDENTIFIER]:e.extension}} : {};
     const {id,validation} = extractAndValidatePaymentIdentifier(payload);
     const req = validatePaymentIdentifierRequirement(payload,true);
@@ -93,7 +92,14 @@ export async function replay(trace,observe,ap2) {
         }
       }
     }
-    decisions.push({status,cachedStatus,sdk,usage,permit});
+    return {status,cachedStatus,sdk,usage,permit};
   }
-  return {decisions,usage,reservations:saved.size,permits};
+  return {submit, snapshot:()=>({usage,reservations:saved.size,permits})};
+}
+
+export async function replay(trace,observe,ap2) {
+  const host = checkoutSession(trace,observe,ap2);
+  const decisions = [];
+  for (const e of trace.submissions) decisions.push(await host.submit(e));
+  return {decisions,...host.snapshot()};
 }

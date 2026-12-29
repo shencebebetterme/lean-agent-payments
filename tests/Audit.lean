@@ -57,6 +57,24 @@ import Lean
 #print axioms Payments.AP2.conservative_iff
 #print axioms Payments.Checkout.gate_budget
 
+#print axioms Payments.Durable.serializable
+#print axioms Payments.Durable.Backed.authorized
+#print axioms Payments.Durable.restore_sound
+#print axioms Payments.Durable.Sound.unique_grants
+#print axioms Payments.Durable.Sound.unique_effects
+#print axioms Payments.Durable.Sound.pending_iff
+#print axioms Payments.Durable.run_safe
+#print axioms Payments.Durable.reboot_exact
+#print axioms Payments.Durable.cut_resume
+#print axioms Payments.Durable.commit_wins
+#print axioms Payments.Durable.stale_discards
+#print axioms Payments.Durable.race_lost
+#print axioms Payments.Durable.crash_discards
+#print axioms Payments.Durable.retry_no_effect
+#print axioms Payments.Durable.early_ack
+#print axioms Payments.Durable.reconcile
+#print axioms Payments.Durable.permit_once
+
 -- Select declarations by their defining modules. This also checks private
 -- helpers and generated lemmas absent from the human-readable list above.
 open Lean in

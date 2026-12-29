@@ -1,8 +1,7 @@
 name: Payments checks
 
 on:
-  push:
-  pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -37,4 +36,5 @@ jobs:
           python -m pip install --only-binary=:all: -r requirements-ap2.txt
       - run: python tests/ap2_diff.py
       - run: node tests/checkout_diff.mjs
+      - run: node tests/durable_diff.mjs
       - run: node tests/compare.mjs

@@ -6,6 +6,7 @@ import {isDeepStrictEqual} from "node:util";
 import {withAP2} from "../tests/ap2_driver.mjs";
 import {withServer} from "../tests/http_driver.mjs";
 import {replay} from "../tests/checkout_driver.mjs";
+import {durableReplay} from "../tests/durable_driver.mjs";
 import {predicates,identifier,selection,percentage} from "../tests/x402_driver.mjs";
 
 async function compare(row,lean) {
@@ -26,11 +27,18 @@ async function compare(row,lean) {
       withServer(observe=>replay(row,observe,check),networks));
     break;
   }
+  case "durable": {
+    const prior = row.checkpoint.log.filter(w=>w.op === "reserve").map(w=>w.submission);
+    const networks = [...prior,...row.submissions].map(s=>s.order.terms.network).filter(Boolean);
+    observed = await withAP2(check=>
+      withServer(observe=>durableReplay(row,observe,check),networks));
+    break;
+  }
   case "sdk": observed = await predicates(row); break;
   case "x402-id": observed = identifier(row); break;
   case "x402-select": observed = selection(row); break;
   case "x402-percent": observed = await percentage(row); break;
-  default: throw Error("expected ap2, x402, checkout, sdk, x402-id, x402-select or x402-percent");
+  default: throw Error("expected ap2, x402, checkout, durable, sdk, x402-id, x402-select or x402-percent");
   }
   return {match:isDeepStrictEqual(expected,observed),mode:row.mode,lean,observed};
 }

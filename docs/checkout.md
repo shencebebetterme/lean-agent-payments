@@ -12,6 +12,9 @@ The permit identifies the business request, network and transaction. It
 authorizes the next ledger action. The checker never sends money or invokes
 a service.
 
+For worker conflicts, checkpoint recovery and acknowledged delivery, see
+the [durable extension](durable.md).
+
 ## Input boundary
 
 One JSON document covers one authenticated principal and one policy. Supply

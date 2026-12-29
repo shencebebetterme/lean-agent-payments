@@ -59,6 +59,14 @@ Lean 的 SDK 预测和实际 SDK 全部一致，其中 1,077 组与整数策略�
 服务端强制要求。使用 `node tests/id_diff.mjs` 可运行 1,102 个 SDK 差分用例。
 输入契约和三组输出见[支付标识符](docs/x402.md#payment-identifier)。
 
+## 服务端已执行，确认却丢了
+
+运行 `lake exe payments examples/durable.json`。两个工作进程竞争同一笔订单，
+一方预留 29 美分，另一方的版本过旧。重启后再次结账、履约后丢失确认、
+再次重启并重新投递，最终仍只有一次预留和一次履约。
+[跨进程续跑指南](docs/durable.zh-CN.md)包含 SQLite 日志、检查点重放、
+[Lean 证明](Payments/Recovery.lean)和六次 SQL 提交边界的进程退出测试。
+
 ## 联动结账
 
 `lake exe payments examples/checkout.json` 把 AP2 授权和 x402 结算接入同一份记录。
@@ -79,7 +87,7 @@ PYTHON=.venv/bin/python node scripts/compare.mjs examples/ap2-boundary.json
 PYTHON=.venv/bin/python node scripts/compare.mjs examples/checkout.json
 ```
 
-[安装、七种模式和返回字段](docs/replay.md)。复制并修改任一 SDK 示例即可复现。
+[安装、八种模式和返回字段](docs/replay.md)。复制并修改任一 SDK 示例即可复现。
 `lean` 是完整判定，`observed` 是 SDK 或独立联动程序的实际输出。
 `match` 仅表示两者在对应字段一致，交付仍需查看 `canDeliver` 或新的 `permit`。
 返回码 0 表示一致，1 表示差异，2 表示输入或运行失败。HTTP 使用合成响应，
