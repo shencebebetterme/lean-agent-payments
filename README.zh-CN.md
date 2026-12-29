@@ -1,6 +1,6 @@
-# Lean Agent 支付检查器
+# Lean Agent Payments · 智能体支付
 
-[English 与证明索引](README.md)
+[English 与证明索引](README.md) · [Lean 项目目录](https://github.com/shencebebetterme/lean-portfolio/blob/main/README.zh-CN.md)
 
 ```sh
 lake build

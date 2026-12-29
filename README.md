@@ -1,6 +1,6 @@
 # Lean Agent Payments
 
-[中文说明](README.zh-CN.md)
+[中文说明](README.zh-CN.md) · [Lean Portfolio](https://github.com/shencebebetterme/lean-portfolio)
 
 A pending settlement can still succeed. Can the server reconcile it safely
 and deliver exactly the resource the customer authorized? This offline
