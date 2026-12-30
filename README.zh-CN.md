@@ -1,28 +1,84 @@
 # Lean Agent Payments · 智能体支付
 
-[English 与证明索引](README.md) · [LeanFactory](https://github.com/shencebebetterme/LeanFactory/blob/main/README.zh-CN.md)
+重放 AP2 授权、x402 结算与失败重试，对照付款方的预算和服务方的实际扣款。
+
+[English](README.md) · [SQLite 复现实验](docs/settlement.zh-CN.md) · [复验命令与证明](https://github.com/shencebebetterme/LeanFactory/blob/main/PROJECTS.md#lean-agent-payments) · [LeanFactory](https://github.com/shencebebetterme/LeanFactory/blob/main/README.zh-CN.md)
+
+> **预算上限 100 美分，付款方预留 74 美分，支付服务的扣款记录却合计 103 美分。**
+
+结算超时后能直接重试吗？[本地实验](scripts/capture_settlement.py)用两个 SQLite 数据库分别记录预留与扣款，模拟进程在扣款提交后、回执送达前退出。订单是合成的，不涉及真实资金。
+
+## 结算回执丢失后，多扣了 29 美分
+
+安装 [Lean 4.35.0](lean-toolchain)、Lake 和 Python 3.10+ 后，在仓库根目录运行。三份记录均可离线复验，只需 Python 标准库。
+
+```sh
+lake build
+python3 -S scripts/verify_settlement.py examples/settlement-retry.json \
+  --verify examples/proofs/settlement-retry.lean
+python3 -S scripts/verify_settlement.py examples/settlement-pending.json \
+  --verify examples/proofs/settlement-pending.lean
+
+# 反例，预期退出码 1
+python3 -S scripts/verify_settlement.py examples/settlement-duplicate.json \
+  --verify examples/proofs/settlement-duplicate.lean
+```
+
+| 记录与证明 | 预留 `spent` | 扣款 `chargedCents` | 回执数 | 退出码 |
+| --- | ---: | ---: | ---: | ---: |
+| [重试后恢复](examples/settlement-retry.json) · [证明](examples/proofs/settlement-retry.lean) | 74 | 74 | 2 | 0 |
+| [仍待扣款](examples/settlement-pending.json) · [证明](examples/proofs/settlement-pending.lean) | 74 | 29 | 1 | 0 |
+| [分两次提交](examples/settlement-duplicate.json) · [拒绝证明](examples/proofs/settlement-duplicate.lean) | 74 | 103 | 1 | 1 |
+
+[核验器](scripts/verify_settlement.py)对通过的记录显示最终读数，对反例显示首次失败时的读数。重试成功和分两次提交的记录，前六帧完全相同。最后一条命令在下标 6（从零起算）报 `duplicate_charge`。查看 `frames[6].observed.charges` 可以看到，45 美分的订单先完成，随后交易 2 和 3 以同一个幂等键各扣了 29 美分。
+
+```mermaid
+sequenceDiagram
+    participant W as 结算进程
+    participant P as 支付服务
+    W->>P: 为订单 A 扣款 29 美分
+    P->>P: 提交交易 2
+    Note over W,P: 进程退出，付款方尚未保存回执
+    W->>P: 使用原幂等键重试
+    alt 扣款与幂等键一起提交
+        P-->>W: 复用交易 2
+    else 幂等键尚未保存
+        P->>P: 再扣 29 美分
+        P-->>W: 返回交易 3
+    end
+```
+
+重试前应按原键查账。支付服务应把扣款和幂等索引放在同一事务中提交。如果进程在两次提交之间退出，重试时就可能查不到先前的扣款。
+
+第二条复验命令退出 0，仍有 45 美分待扣。最后一条命令核验拒绝证明后退出 1。退出 2 表示输入、证书或工具有问题。
+
+[结算模型](Payments/Settlement.lean)要求同一付款方的串行记录完整、可信。[安全性证明](Payments/SettlementSafety.lean)逐帧核对预留能否覆盖扣款，并限制每个幂等键和每笔订单至多扣一次。反例的 `uncovered` 和 `overBudget` 分别证明这份记录违反安全条件、扣款超过预算。证明不保证待处理订单最终完成。
+
+## 重放支付记录
 
 根据事件记录核验 AP2 授权、x402 结算和资源交付。Lean 4 检查器离线追踪单笔订单及多订单共享预算，处理重试与待确认付款，不签名或发起支付。
 
-[复验命令与证明](https://github.com/shencebebetterme/LeanFactory/blob/main/PROJECTS.md#lean-agent-payments)
-
-## 重放支付记录
+可用 Elan 安装 Lean 4.35.0。另需 Python 3.10+。
 
 ```sh
 lake build
 lake exe payments examples/delivered.json
 lake exe payments examples/premature.json
 scripts/check.sh
+```
+
+另用 Node 22+ 与 npm 对照 SDK。
+
+```sh
 npm ci --ignore-scripts
 node tests/sdk_diff.mjs
 ```
 
-需要 Elan、Python 3.10+。最后两条差分测试命令另需 Node 22+ 和 npm。
-程序离线检查一笔业务的记录，不发起付款。无文件时逐行读取 JSON。
-正常判定退出码为 0，需分别查看 valid 和 state.phase。解析错误退出码为 2。
+`.lake/build/bin/payments` 不传文件时逐行读取 JSON。只要正常给出判定就退出 0，包括拒绝记录。
+需分别查看 `valid` 和 `state.phase`。解析错误退出 2。
 
-第一条轨迹依次记录了待确认、超时、原交易核对、成功结算和交付。
-第二条在结算前交付，检查器报告失败的事件下标 1。金额和额度均使用最小单位的
+第一条轨迹依次记录了待确认、超时、原交易核对、成功结算和交付，最终进入 `delivered`。
+第二条在结算前交付，检查器报告失败的事件下标 1，`valid` 为 `false`。金额和额度均使用最小单位的
 无符号十进制字符串。授权、报价、接受的订单及每笔记录必须绑定同一业务和资源。
 只支持 exact、空 extra。待确认时必须提供非空交易哈希并匹配网络。
 超时不会重置状态，最多允许一次原交易核对。未知结果不能当作结算成功。
@@ -64,23 +120,6 @@ Lean 的 SDK 预测和实际 SDK 全部一致，其中 1,077 组与整数策略�
 `lake exe payments examples/x402-id.json` 分别检查 x402 支付 ID 的格式、扩展结构和
 服务端强制要求。使用 `node tests/id_diff.mjs` 可运行 1,102 个 SDK 差分用例。
 输入契约和三组输出见[支付标识符](docs/x402.md#payment-identifier)。
-
-## 结算回执丢失后，多扣了 29 美分
-
-两笔订单在 100 美分预算内预留了 74 美分。支付服务提交扣款后，进程在付款方确认前退出。
-若扣款和幂等索引原子提交，重试后仍只有两笔扣款。若分两次提交，
-同样的重试会留下三笔扣款，合计 103 美分。
-
-```sh
-python3 -S scripts/verify_settlement.py examples/settlement-retry.json --verify examples/proofs/settlement-retry.lean
-python3 -S scripts/verify_settlement.py examples/settlement-pending.json --verify examples/proofs/settlement-pending.lean
-python3 -S scripts/verify_settlement.py examples/settlement-duplicate.json --verify examples/proofs/settlement-duplicate.lean
-```
-
-最后一条命令复验失败证明，在下标 6 检出重复扣款，退出码为 1。
-[SQLite 复现实验](docs/settlement.zh-CN.md)只需 Python 标准库和 Lean。
-[证明](Payments/SettlementSafety.lean)覆盖每次退出后的记录，包括付款方尚未确认的扣款。
-两个独立本地数据库处理合成订单，不涉及真实资金。
 
 ## 服务端已执行，确认却丢了
 

@@ -1,46 +1,84 @@
 # Lean Agent Payments
 
-[中文说明](README.zh-CN.md) · [LeanFactory](https://github.com/shencebebetterme/LeanFactory)
+Replay AP2 authorizations, x402 settlement and retries to reconcile a payer’s budget with the provider’s ledger.
+
+[中文说明](README.zh-CN.md) · [SQLite experiment](docs/settlement.md) · [Replay a proof](https://github.com/shencebebetterme/LeanFactory/blob/main/PROJECTS.md#lean-agent-payments) · [LeanFactory](https://github.com/shencebebetterme/LeanFactory)
+
+> **The payer reserved 74 cents against a 100-cent cap. The provider recorded 103 cents in charges.**
+
+Can a worker safely retry after a settlement timeout? In this [local SQLite experiment](scripts/capture_settlement.py), the worker exits after a debit commits but before the payer gets the receipt. Two databases track synthetic purchases without moving funds.
+
+## A lost settlement reply costs 29 extra cents
+
+With [Lean 4.35.0](lean-toolchain), Lake and Python 3.10+ installed, run these commands from the repository root. All three replays work offline with the Python standard library.
+
+```sh
+lake build
+python3 -S scripts/verify_settlement.py examples/settlement-retry.json \
+  --verify examples/proofs/settlement-retry.lean
+python3 -S scripts/verify_settlement.py examples/settlement-pending.json \
+  --verify examples/proofs/settlement-pending.lean
+
+# Counterexample, expected exit 1
+python3 -S scripts/verify_settlement.py examples/settlement-duplicate.json \
+  --verify examples/proofs/settlement-duplicate.lean
+```
+
+| Recording and proof | Reserved `spent` | Debited `chargedCents` | Receipts | Exit |
+| --- | ---: | ---: | ---: | ---: |
+| [Recovered](examples/settlement-retry.json) · [proof](examples/proofs/settlement-retry.lean) | 74 | 74 | 2 | 0 |
+| [Still pending](examples/settlement-pending.json) · [proof](examples/proofs/settlement-pending.lean) | 74 | 29 | 1 | 0 |
+| [Split commit](examples/settlement-duplicate.json) · [refusal](examples/proofs/settlement-duplicate.lean) | 74 | 103 | 1 | 1 |
+
+The [verifier](scripts/verify_settlement.py) reports the final snapshot on success and the first failing snapshot on rejection. The first six snapshots of the recovered and split runs are identical. The last command reports `duplicate_charge` at zero-based index 6. Inspect `frames[6].observed.charges`. After the 45-cent order settled, transactions 2 and 3 each charged 29 cents under the same idempotency key.
+
+```mermaid
+sequenceDiagram
+    participant W as Worker
+    participant P as Provider
+    W->>P: Debit 29 cents for order A
+    P->>P: Commit transaction 2
+    Note over W,P: Worker exits before saving the receipt
+    W->>P: Retry with the same key
+    alt Debit and key committed together
+        P-->>W: Reuse transaction 2
+    else Key still missing
+        P->>P: Charge 29 cents again
+        P-->>W: Return transaction 3
+    end
+```
+
+Look up the original key before retrying. The provider should commit the debit and its lookup entry in one transaction. A crash between separate commits can hide an existing charge from the retrying worker.
+
+The pending case exits 0 with 45 cents still uncharged. The last command exits 1 after verifying the refusal proof. Exit 2 signals an input, certificate or tool error.
+
+The [model](Payments/Settlement.lean) assumes complete, truthful, serial observations for one payer. The [safety proof](Payments/SettlementSafety.lean) accounts for charges against reservations at every snapshot and limits each key and order to one charge. For the fault recording, `uncovered` proves a safety violation and `overBudget` proves the cap was exceeded. The proof gives no guarantee of eventual completion.
+
+## Run a payment replay
 
 Check AP2 authorizations, x402 settlement and resource delivery against recorded events. The offline Lean 4 checker tracks single orders and shared checkout budgets, including retries and pending payments. It never signs or sends a payment.
 
-[Replay a proof](https://github.com/shencebebetterme/LeanFactory/blob/main/PROJECTS.md#lean-agent-payments)
-
-## Run a payment replay
+Use Elan for Lean 4.35.0 and install Python 3.10+.
 
 ```sh
 lake build
 lake exe payments examples/delivered.json
 lake exe payments examples/premature.json
 scripts/check.sh
+```
+
+To compare against the SDK, use Node 22+ and npm.
+
+```sh
 npm ci --ignore-scripts
 node tests/sdk_diff.mjs
 ```
 
-Use Elan (Lean 4.35.0) and Python 3.10+. The final two commands require
-Node 22+ and npm. With no file, `.lake/build/bin/payments` reads JSON lines.
+With no file, `.lake/build/bin/payments` reads JSON lines.
 A normal verdict exits 0. Check `valid` and `state.phase` separately.
+The first example reaches `delivered`. The second attempts delivery before settlement and fails at event 1 with `valid` set to `false`.
 A valid trace may still be awaiting confirmation. Invalid transitions
 report a zero-based event index and the preceding state. Parse errors exit 2.
-
-## A lost settlement reply costs 29 extra cents
-
-Two jobs reserve 74 cents against a 100-cent cap. A provider commits a debit
-and the process dies before the payer sees the reply. With atomic
-deduplication, retries leave two debits. With the index written in a second
-transaction, the same retries leave three debits worth 103 cents.
-
-```sh
-python3 -S scripts/verify_settlement.py examples/settlement-retry.json --verify examples/proofs/settlement-retry.lean
-python3 -S scripts/verify_settlement.py examples/settlement-pending.json --verify examples/proofs/settlement-pending.lean
-python3 -S scripts/verify_settlement.py examples/settlement-duplicate.json --verify examples/proofs/settlement-duplicate.lean
-```
-
-The last command checks a proof of failure and exits 1 at frame 6.
-[Reproduce the SQLite experiment](docs/settlement.md) with Python's standard
-library. The [proofs](Payments/SettlementSafety.lean) cover each recorded
-prefix, including debits still missing payer acknowledgements. These are
-synthetic purchases in two real local databases. No funds move.
 
 ## When a receiver commits just before restart
 
